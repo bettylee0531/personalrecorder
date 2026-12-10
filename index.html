@@ -2008,6 +2008,68 @@
   .meet-toggle.heart .hrt path { fill: #fff; stroke: #c9c9c9; stroke-width: 1.2; }
   .meet-toggle.heart.on .hrt path { fill: #e08a96; stroke: #e08a96; }
 
+  /* ===== 2026-12-10 ===== */
+  /* 1. ten-minute drag */
+  #study .tm { -webkit-touch-callout: none; }
+  #study .tm.painting { cursor: crosshair; }
+  #study .tm.painting .c { cursor: crosshair; }
+  /* 2. study task reorder handle */
+  #study .item { padding-left: 2px; }
+  #study .item .st-hd { flex: 0 0 18px; width: 18px; height: 22px; margin-top: 0; display: flex; align-items: center; justify-content: center; color: #c3c9d1; cursor: grab; touch-action: none; user-select: none; -webkit-user-select: none; font-size: 14px; line-height: 1; border: 0; background: none; padding: 0; -webkit-text-stroke: 0; }
+  #study .item .st-hd:active { cursor: grabbing; }
+  #study .item.dragging { background: #f3f6fa; border-radius: 8px; box-shadow: 0 4px 12px rgba(0,0,0,.08); }
+  #study .item.dragging .st-hd { color: #1E3A5F; }
+  /* 3. income / expense categories */
+  .chip.cat-out { border-color: #e0605f !important; color: #5a4a4a; }
+  .chip.cat-in { border-color: #3f7fd8 !important; color: #3d4a5c; }
+  .cat-btn.cat-out { border-color: #e0605f !important; }
+  .cat-btn.cat-in { border-color: #3f7fd8 !important; }
+  .cat-menu button.cat-out, .cat-menu button.cat-in { border: 1.5px solid transparent; margin: 2px 0; }
+  .cat-menu button.cat-out { border-color: #f0b3b2; }
+  .cat-menu button.cat-in { border-color: #a9c6ef; }
+  .cat-menu button.cur { background: #f4f4f4; }
+  .cat-menu button.cat-out.cur { border-color: #e0605f; }
+  .cat-menu button.cat-in.cur { border-color: #3f7fd8; }
+  .spend-row .chip.cat-out, .spend-row .chip.cat-in { cursor: pointer; }
+  .cat-name.cat-out, .cat-name.cat-in { border: 1px solid; border-radius: 10px; padding: 1px 7px; font-size: 13px; }
+  .cat-name.cat-out { border-color: #e0605f !important; }
+  .cat-name.cat-in { border-color: #3f7fd8 !important; }
+  .cats.in-cats .bar i { background: #7da6e3; }
+  .modal .gx-cat input.nm.cat-out { border-color: #e0605f; }
+  .modal .gx-cat input.nm.cat-in { border-color: #3f7fd8; }
+  #ledger .gx-csel { border: 1px solid #e0605f; border-radius: 8px; }
+  .modal select.cat-out { border: 1px solid #e0605f !important; }
+  .modal select.cat-in { border: 1px solid #3f7fd8 !important; }
+  /* 5. category menu anchored to the tapped button */
+  body > .cat-menu.floating {
+    position: fixed; left: 0; top: 0; right: auto; bottom: auto; display: block;
+    width: max-content; min-width: 116px; max-width: calc(100vw - 16px);
+    background: #fff; border: 1px solid #e3e3e3; border-radius: 10px;
+    box-shadow: 0 8px 22px rgba(0,0,0,.14); padding: 5px; z-index: 1200;
+    max-height: 60vh; overflow-y: auto; -webkit-overflow-scrolling: touch; box-sizing: border-box;
+  }
+  body > .cat-menu.floating button {
+    display: block; width: 100%; text-align: left; background: #fff; color: #333;
+    border: 1.5px solid transparent; border-radius: 8px; margin: 3px 0;
+    padding: 7px 12px; font: inherit; font-size: 15px; cursor: pointer; white-space: nowrap;
+    -webkit-text-stroke: calc(1.5px * 15 / 44) #fff;
+  }
+  body > .cat-menu.floating button:hover, body > .cat-menu.floating button.cur { background: #f5f6f8; }
+  body > .cat-menu.floating button.cat-out { border-color: #f0b3b2; }
+  body > .cat-menu.floating button.cat-in { border-color: #a9c6ef; }
+  body > .cat-menu.floating button.cat-out.cur { border-color: #e0605f; }
+  body > .cat-menu.floating button.cat-in.cur { border-color: #3f7fd8; }
+  /* 6. schedule list sort toggle */
+  .sch-sort { display: inline-flex; border: 1px solid #dde3ea; border-radius: 16px; overflow: hidden; margin: 0 0 10px; }
+  .sch-sort button { border: 0; background: #fff; color: #666; font: inherit; font-size: 12.5px; padding: 4px 11px; cursor: pointer; -webkit-text-stroke: 0; }
+  .sch-sort button + button { border-left: 1px solid #dde3ea; }
+  .sch-sort button.on { background: #1E3A5F; color: #fff; }
+  .sch-dhead { display: flex; align-items: baseline; gap: 7px; font-size: 13px; color: #666; margin: 12px 2px 6px; -webkit-text-stroke: 0; }
+  .sch-dhead:first-child { margin-top: 2px; }
+  .sch-dhead b { color: #1E3A5F; font-weight: 600; }
+  .sch-dhead em { font-style: normal; color: #9aa5b3; font-size: 12px; }
+  .sch-past-t { display: block; width: 100%; text-align: left; border: 0; border-top: 1px dashed #e3e7ec; background: none; color: #8a95a3; font: inherit; font-size: 13px; padding: 10px 2px 6px; margin-top: 10px; cursor: pointer; -webkit-text-stroke: 0; }
+
 </style>
 </head>
 <body>
@@ -2108,7 +2170,7 @@
         <div class="tm-head"><span></span><span>00</span><span>10</span><span>20</span><span>30</span><span>40</span><span>50</span></div>
         <div class="tm" id="studyTm"></div>
         <div class="legend" id="studyLegend"></div>
-        <p class="hint">타이머를 돌리면 5분 이상 공부한 칸이 자동으로 칠해지고, 칸을 눌러 고른 과목으로 직접 칠하거나 지울 수도 있어요.</p>
+        <p class="hint">타이머를 돌리면 5분 이상 공부한 칸이 자동으로 칠해지고, 칸을 눌러 고른 과목으로 직접 칠하거나 지울 수도 있어요. 누른 채 끌면 처음 칸부터 손을 뗀 칸까지 한 번에 칠해지고, 칠한 칸에서 시작해 끌면 지워져요. (휴대폰은 칸을 잠깐 길게 누른 뒤 끌어요.)</p>
       </div>
     </div>
     <div class="card st-full">
@@ -3825,6 +3887,7 @@ window.RecordsMemo = {
     '</div>';
   }
 
+  let weekShownMon = null;
   function renderWeek(today) {
     const mon = mondayOf(viewDate);
     let cols = '';
@@ -3849,10 +3912,24 @@ window.RecordsMemo = {
         weekAddHtml(d) +
       '</div>';
     }
+    // 2026-12-10: replacing innerHTML recreated the scroll box at scrollLeft 0, so checking a task on
+    // Thu-Sun on a phone jumped back to Monday. Keep the horizontal (and page) scroll when the week is the same.
+    const oldWrap = document.querySelector('#weekView .week-wrap');
+    const oldStrip = document.querySelector('#weekView .due-strip');
+    const sameWeek = weekShownMon === mon;
+    const keepX = oldWrap && sameWeek ? oldWrap.scrollLeft : 0;
+    const keepStrip = oldStrip && sameWeek ? oldStrip.scrollLeft : 0;
+    const keepY = window.scrollY;
+    weekShownMon = mon;
     $('#weekView').innerHTML =
       dueStripHtml(today) +
       '<div class="week-wrap"><div class="week">' + cols + '</div></div>' +
       '<div class="caption">화면이 좁을 때는 일주일을 좌우로 밀어 볼 수 있어요.</div>';
+    const newWrap = document.querySelector('#weekView .week-wrap');
+    if (newWrap && keepX) newWrap.scrollLeft = keepX;
+    const newStrip = document.querySelector('#weekView .due-strip');
+    if (newStrip && keepStrip) newStrip.scrollLeft = keepStrip;
+    if (sameWeek && Math.abs(window.scrollY - keepY) > 1) window.scrollTo(window.scrollX, keepY);
     placeWeekMenu();
     if (weekAddDate) {
       const inp = $('.week-add input');
@@ -4815,6 +4892,46 @@ window.RecordsMemo = {
       '<button type="button" class="cancel">취소</button><button type="button" class="save">저장</button>';
   }
   let schCatFilter = 'all';
+  const SCH_SORT_KEY = 'records-sch-sort';
+  let schSort = (function () { try { return localStorage.getItem(SCH_SORT_KEY) === 'upcoming' ? 'upcoming' : 'cat'; } catch (e) { return 'cat'; } })();
+  let schPastOpen = false;
+  function setSchSort(v) {
+    schSort = v === 'upcoming' ? 'upcoming' : 'cat';
+    try { localStorage.setItem(SCH_SORT_KEY, schSort); } catch (e) {}
+    schRenderList();
+  }
+  function schSortHtml() {
+    return '<div class="sch-sort" role="group" aria-label="보기 방식">' +
+      '<button type="button" data-sch-sort="upcoming"' + (schSort === 'upcoming' ? ' class="on"' : '') + '>다가오는 일정 순</button>' +
+      '<button type="button" data-sch-sort="cat"' + (schSort === 'cat' ? ' class="on"' : '') + '>카테고리별</button></div>';
+  }
+  function schUpcomingHtml(list) {
+    const today = todayISO();
+    const up = [], past = [];
+    list.forEach(e => {
+      const nx = nextOcc(e.x, today);
+      const one = (e.x.rep || 'none') === 'none';
+      if (nx && !(one && (occDone(e.x, e.x.date) || occMoved(e.x, e.x.date)))) up.push({ e, d: nx });
+      else past.push(e);
+    });
+    up.sort((a, b) => a.d < b.d ? -1 : a.d > b.d ? 1 : (timeRank(a.e.x.time) - timeRank(b.e.x.time)));
+    let html = '', last = '';
+    up.forEach(u => {
+      if (u.d !== last) {
+        last = u.d;
+        const dd = parseISO(u.d);
+        html += '<div class="sch-dhead"><b>' + (dd.getMonth() + 1) + '월 ' + dd.getDate() + '일 (' + DOW_KO[dd.getDay()] + ')</b><em>' + dLabel(today, u.d) + '</em></div>';
+      }
+      html += schItemHtml(Object.assign({}, u.e, { label: dLabel(today, u.d), cls: '' }));
+    });
+    if (!up.length) html += '<div class="sch-empty">다가오는 일정이 없어요.</div>';
+    if (past.length) {
+      past.sort((a, b) => a.x.date < b.x.date ? 1 : a.x.date > b.x.date ? -1 : 0);
+      html += '<button type="button" class="sch-past-t" data-sch-past="1" aria-expanded="' + schPastOpen + '">' + (schPastOpen ? '▾' : '▸') + ' 지난 일정 ' + past.length + '개</button>' +
+        (schPastOpen ? past.map(schItemHtml).join('') : '');
+    }
+    return html;
+  }
   function getSchCatFilter() { return schCatFilter || 'all'; }
   function setSchCatFilter(id) {
     const next = id || 'all';
@@ -4875,6 +4992,8 @@ window.RecordsMemo = {
       body = '<div class="sch-empty">아직 등록된 일정이 없어요.</div>';
     } else if (!list.length) {
       body = '<div class="sch-empty">이 종류의 일정이 없어요.</div>';
+    } else if (schSort === 'upcoming') {
+      body = schUpcomingHtml(list);
     } else if (filter === 'all') {
       const groups = [];
       const by = {};
@@ -4893,7 +5012,7 @@ window.RecordsMemo = {
     }
     schEl.querySelector('#schList').innerHTML =
       '<h4><span>' + headCount + '</span><button type="button" class="sch-new">＋ 새 일정</button></h4>' +
-      schCatBarHtml() + body;
+      schCatBarHtml() + (all.length ? schSortHtml() : '') + body;
   }
   function schRefreshOpen() {
     if (!schIsOpen()) return;
@@ -4992,6 +5111,9 @@ window.RecordsMemo = {
     if (tabB) { sf.tab = tabB.dataset.schtab; schApplyTab(); return; }
     const catB = t.closest('[data-sch-cat]');
     if (catB) { setSchCatFilter(catB.getAttribute('data-sch-cat')); return; }
+    const sortB = t.closest('[data-sch-sort]');
+    if (sortB) { setSchSort(sortB.getAttribute('data-sch-sort')); return; }
+    if (t.closest('[data-sch-past]')) { schPastOpen = !schPastOpen; schRenderList(); return; }
     if (t.closest('.sch-new')) { schLoadForm(null); sf.tab = 'form'; schApplyTab(); return; }
     const item = t.closest('[data-sch-id]');
     if (item) { schLoadForm(item.dataset.schId); sf.tab = 'form'; schApplyTab(); return; }
@@ -5464,6 +5586,13 @@ window.RecordsMemo = {
     const l = cleanCatList(list) || DEFAULT_CATS;
     CATS.splice(0, CATS.length, ...l);
   }
+  // income categories (2026-12-10): separate list, same rules ('기타' is always last and can't be deleted)
+  const DEFAULT_IN_CATS = ['용돈', '알바', '장학금', '기타'];
+  const IN_CATS = DEFAULT_IN_CATS.slice();
+  function setInCatsInPlace(list) {
+    const l = cleanCatList(list) || DEFAULT_IN_CATS;
+    IN_CATS.splice(0, IN_CATS.length, ...l);
+  }
   const DEFAULT_HABITS = [
     { id: 'qt', name: '큐티/묵상' },
     { id: 'stretch', name: '스트레칭' },
@@ -5536,7 +5665,8 @@ window.RecordsMemo = {
   }
 
   window.RecordsUtil = {
-    DAYS, MOODS, CATS, DEFAULT_CATS, PAYS, DEFAULT_HABITS,
+    DAYS, MOODS, CATS, DEFAULT_CATS, IN_CATS, DEFAULT_IN_CATS, PAYS, DEFAULT_HABITS,
+    catsOf: type => type === 'in' ? IN_CATS : CATS,
     pad, toISO, parseISO, todayISO, ymOf, monthStart, addMonths, addDays,
     fmtDot, fmtYmDot, dowName, escapeHtml, uid, parseWon, fmtWon, daysBetween, nextYearlyISO
   };
@@ -5597,23 +5727,25 @@ window.RecordsMemo = {
   const moneyListeners = [];
 
   function emptyMoney() {
-    return { v: 1, openingBalance: null, openingMonth: null, entries: [], cats: null, budget: null, fixed: [], fixedSkips: [] };
+    return { v: 1, openingBalance: null, openingMonth: null, entries: [], cats: null, inCats: null, budget: null, fixed: [], fixedSkips: [] };
   }
   function validEntry(e) {
     return e && typeof e.id === 'string' && /^\d{4}-\d{2}-\d{2}$/.test(e.date) &&
       (e.type === 'in' || e.type === 'out') && typeof e.name === 'string' &&
       Number.isFinite(Number(e.amount));
   }
-  function normalizeEntry(e, catList) {
+  function normalizeEntry(e, catList, inList) {
     if (!validEntry(e)) return null;
     const list = catList || CATS;
+    const ilist = inList || IN_CATS;
     const out = {
       id: e.id,
       date: e.date,
       type: e.type,
       name: e.name,
       amount: Math.round(Math.abs(Number(e.amount))),
-      cat: e.type === 'in' ? '수입' : (list.includes(e.cat) ? e.cat : '기타'),
+      // income entries saved before 2026-12-10 have cat '수입' -> shown as income '기타'
+      cat: e.type === 'in' ? (ilist.includes(e.cat) ? e.cat : '기타') : (list.includes(e.cat) ? e.cat : '기타'),
       source: (e.source === 'ledger' || e.source === 'fixed') ? e.source : 'daily'
     };
     if (out.type === 'out' && PAYS.includes(e.pay)) out.pay = e.pay;
@@ -5653,10 +5785,11 @@ window.RecordsMemo = {
   function loadMoney() {
     try {
       const raw = localStorage.getItem(MONEY_KEY);
-      if (!raw) { money = emptyMoney(); setCatsInPlace(null); return; }
+      if (!raw) { money = emptyMoney(); setCatsInPlace(null); setInCatsInPlace(null); return; }
       money = hydrateMoney(JSON.parse(raw));
     } catch (e) { money = emptyMoney(); }
     setCatsInPlace(money.cats);
+    setInCatsInPlace(money.inCats);
   }
   function hydrateMoney(data) {
     const next = emptyMoney();
@@ -5666,10 +5799,12 @@ window.RecordsMemo = {
     if (data.openingMonth && /^\d{4}-\d{2}$/.test(data.openingMonth)) next.openingMonth = data.openingMonth;
     next.cats = cleanCatList(data.cats);
     const list = next.cats || DEFAULT_CATS;
+    next.inCats = cleanCatList(data.inCats);
+    const ilist = next.inCats || DEFAULT_IN_CATS;
     next.budget = normBudget(data.budget);
     next.fixed = Array.isArray(data.fixed) ? data.fixed.map(f => normFixed(f, list)).filter(Boolean) : [];
     next.fixedSkips = Array.isArray(data.fixedSkips) ? data.fixedSkips.filter(s => typeof s === 'string').slice(-600) : [];
-    next.entries = Array.isArray(data.entries) ? data.entries.map(e => normalizeEntry(e, list)).filter(Boolean) : [];
+    next.entries = Array.isArray(data.entries) ? data.entries.map(e => normalizeEntry(e, list, ilist)).filter(Boolean) : [];
     return next;
   }
   function saveMoney(opts) {
@@ -5703,6 +5838,8 @@ window.RecordsMemo = {
     let income = 0, expense = 0;
     const cats = {};
     CATS.forEach(c => { cats[c] = 0; });
+    const inCats = {};
+    IN_CATS.forEach(c => { inCats[c] = 0; });
     const start = monthStart(ym);
     const end = monthStart(addMonths(ym, 1));
     const entries = money.entries
@@ -5710,8 +5847,10 @@ window.RecordsMemo = {
       .slice()
       .sort((a, b) => a.date === b.date ? 0 : (a.date < b.date ? 1 : -1));
     entries.forEach(e => {
-      if (e.type === 'in') income += e.amount;
-      else {
+      if (e.type === 'in') {
+        income += e.amount;
+        inCats[IN_CATS.includes(e.cat) ? e.cat : '기타'] += e.amount;
+      } else {
         expense += e.amount;
         cats[CATS.includes(e.cat) ? e.cat : '기타'] += e.amount;
       }
@@ -5719,7 +5858,7 @@ window.RecordsMemo = {
     return {
       prev, income, expense,
       balance: prev + income - expense,
-      cats, entries,
+      cats, inCats, entries,
       budget: getBudget(ym),
       canEditPrev: !money.openingMonth || money.openingMonth === ym
     };
@@ -5834,12 +5973,30 @@ window.RecordsMemo = {
   }
 
   /* categories (shared with the card statements) */
-  function catCounts() {
+  function catCounts(type) {
+    const want = type === 'in' ? 'in' : 'out';
     const out = {};
-    money.entries.forEach(e => { if (e.type === 'out') out[e.cat] = (out[e.cat] || 0) + 1; });
+    money.entries.forEach(e => { if (e.type === want) out[e.cat] = (out[e.cat] || 0) + 1; });
     return out;
   }
-  function applyCatEdit(edit) {
+  function applyInCatEdit(edit) {
+    const renames = (edit && edit.renames) || {};
+    const deleted = (edit && edit.deleted) || [];
+    const list = cleanCatList(edit && edit.list) || DEFAULT_IN_CATS.slice();
+    const mapCat = c => {
+      if (Object.prototype.hasOwnProperty.call(renames, c)) c = renames[c];
+      if (deleted.includes(c) || !list.includes(c)) return '기타';
+      return c;
+    };
+    money.entries = money.entries.map(e => e.type === 'in' ? Object.assign({}, e, { cat: mapCat(e.cat) }) : e);
+    const same = list.length === DEFAULT_IN_CATS.length && list.every((c, i) => c === DEFAULT_IN_CATS[i]);
+    money.inCats = same ? null : list;
+    setInCatsInPlace(money.inCats);
+    saveMoney();
+    document.dispatchEvent(new CustomEvent('records-cats-change', { detail: { type: 'in', renames, deleted, list: IN_CATS.slice() } }));
+  }
+  function applyCatEdit(edit, type) {
+    if (type === 'in') { applyInCatEdit(edit); return; }
     const renames = (edit && edit.renames) || {};
     const deleted = (edit && edit.deleted) || [];
     const list = cleanCatList(edit && edit.list) || DEFAULT_CATS.slice();
@@ -5858,11 +6015,12 @@ window.RecordsMemo = {
   }
 
   function applyCloudMoney(data) {
-    const before = CATS.join('|');
+    const before = CATS.join('|') + '#' + IN_CATS.join('|');
     money = hydrateMoney(data);
     setCatsInPlace(money.cats);
+    setInCatsInPlace(money.inCats);
     saveMoney({ localOnly: true });
-    if (CATS.join('|') !== before) document.dispatchEvent(new CustomEvent('records-cats-change', { detail: { list: CATS.slice() } }));
+    if (CATS.join('|') + '#' + IN_CATS.join('|') !== before) document.dispatchEvent(new CustomEvent('records-cats-change', { detail: { list: CATS.slice() } }));
     // fill after the cloud apply finishes so the new rows are pushed normally
     setTimeout(fillFixed, 0);
   }
@@ -5890,6 +6048,7 @@ window.RecordsMemo = {
     fixedEntryId,
     isSkipped: id => money.fixedSkips.includes(id),
     getCats: () => CATS.slice(),
+    getInCats: () => IN_CATS.slice(),
     catCounts,
     applyCatEdit,
     DEFAULT_BUDGET,
@@ -5909,6 +6068,7 @@ window.RecordsMemo = {
   let viewDate = U.todayISO();
   let entryOpen = false;
   let dailyCat = '식비';
+  let dailyInCat = '용돈';
   let dailyType = 'out';
   let saveTimer = null;
 
@@ -6173,7 +6333,7 @@ window.RecordsMemo = {
     moneyList.innerHTML = list.map(e =>
       '<div class="spend-row' + (e.type === 'in' ? ' in' : '') + '" data-id="' + U.escapeHtml(e.id) + '">' +
       '<span class="name">' + U.escapeHtml(e.name) + '</span>' +
-      '<span class="chip">' + U.escapeHtml(e.type === 'in' ? '수입' : e.cat) + '</span>' +
+      '<span class="chip cat-' + (e.type === 'in' ? 'in' : 'out') + '" data-cat-chip="' + U.escapeHtml(e.id) + '" role="button" tabindex="0" title="눌러서 분류 바꾸기">' + U.escapeHtml(e.cat) + '</span>' +
       '<span class="amt">' + (e.type === 'in' ? '+' : '') + U.fmtWon(e.amount) + '</span>' +
       '<button type="button" class="row-del" data-del="' + U.escapeHtml(e.id) + '" title="삭제">✕</button>' +
       '</div>'
@@ -6200,9 +6360,12 @@ window.RecordsMemo = {
 
   function updateCatBtn() {
     if (!catBtn) return;
-    catBtn.hidden = dailyType === 'in';
+    catBtn.hidden = false;
     if (!U.CATS.includes(dailyCat)) dailyCat = U.CATS[0];
-    catBtn.textContent = dailyCat;
+    if (!U.IN_CATS.includes(dailyInCat)) dailyInCat = U.IN_CATS[0];
+    catBtn.textContent = dailyType === 'in' ? dailyInCat : dailyCat;
+    catBtn.classList.toggle('cat-in', dailyType === 'in');
+    catBtn.classList.toggle('cat-out', dailyType !== 'in');
     const seg = moneyForm.querySelector('.seg');
     if (seg) {
       seg.dataset.type = dailyType;
@@ -6490,7 +6653,8 @@ window.RecordsMemo = {
       return;
     }
     if (e.target.closest('#dailyCatBtn')) {
-      window.RecordsCatMenu(catBtn, v => { dailyCat = v; updateCatBtn(); });
+      const t = dailyType;
+      window.RecordsCatMenu(catBtn, v => { if (t === 'in') dailyInCat = v; else dailyCat = v; updateCatBtn(); }, t, t === 'in' ? dailyInCat : dailyCat);
     }
   });
   moneyForm.addEventListener('submit', e => {
@@ -6501,7 +6665,7 @@ window.RecordsMemo = {
     if (!name || amount <= 0) return;
     window.RecordsMoney.add({
       date: viewDate, type: dailyType, name, amount,
-      cat: dailyType === 'in' ? '수입' : dailyCat,
+      cat: dailyType === 'in' ? dailyInCat : dailyCat,
       source: 'daily'
     });
     moneyForm.name.value = '';
@@ -6513,6 +6677,17 @@ window.RecordsMemo = {
     if (del) {
       if (confirm('이 항목을 지울까요?')) window.RecordsMoney.remove(del.dataset.del);
       return;
+    }
+    // tap the category chip of a row: pick a new category right there
+    const chip = e.target.closest('[data-cat-chip]');
+    if (chip) {
+      const id = chip.getAttribute('data-cat-chip');
+      const en = (window.RecordsMoney.getState().entries || []).find(x => x.id === id);
+      if (en) {
+        e.stopPropagation();
+        window.RecordsCatMenu(chip, v => { window.RecordsMoney.update(id, { cat: v }); }, en.type, en.cat);
+        return;
+      }
     }
     const row = e.target.closest('.spend-row[data-id]');
     if (row) window.RecordsMoneyEdit(row.dataset.id);
@@ -7243,20 +7418,48 @@ window.RecordsMemo = {
 (function () {
   const U = window.RecordsUtil;
 
+  let menuAnchor = null;
   function closeMenus() {
     document.querySelectorAll('.cat-menu').forEach(el => el.remove());
+    menuAnchor = null;
   }
   document.addEventListener('click', ev => {
-    if (!ev.target.closest('.cat-btn, .cat-menu')) closeMenus();
+    if (!ev.target.closest('.cat-btn, .cat-menu, [data-cat-chip]')) closeMenus();
   });
-
-  function openCatMenu(anchor, onPick) {
+  // 2026-12-10: the menu lives on <body> with position:fixed and is placed from the tapped
+  // element's on-screen box, so it opens right at the button (not at the left edge of the form)
+  function placeCatMenu(menu, anchor) {
+    if (!menu || !anchor || !anchor.isConnected) { closeMenus(); return; }
+    const r = anchor.getBoundingClientRect();
+    const vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    if (r.bottom < 0 || r.top > vh) { closeMenus(); return; }
+    const m = 8;
+    menu.style.maxHeight = Math.max(160, Math.min(vh * 0.6, vh - 2 * m)) + 'px';
+    const w = menu.offsetWidth, h = menu.offsetHeight;
+    let left = r.left;
+    if (left + w > vw - m) left = vw - m - w;
+    if (left < m) left = m;
+    const below = vh - r.bottom - m, above = r.top - m;
+    let top;
+    if (h + 4 <= below) top = r.bottom + 4;
+    else if (h + 4 <= above) top = r.top - 4 - h;
+    else top = below >= above ? Math.max(m, vh - m - h) : m;
+    menu.style.left = Math.round(left) + 'px';
+    menu.style.top = Math.round(top) + 'px';
+  }
+  function openCatMenu(anchor, onPick, type, cur) {
+    const same = menuAnchor === anchor;
     closeMenus();
+    if (same) return; // second tap on the same button closes it
+    const kind = type === 'in' ? 'in' : 'out';
+    const list = kind === 'in' ? U.IN_CATS : U.CATS;
     const menu = document.createElement('div');
-    menu.className = 'cat-menu';
-    menu.innerHTML = U.CATS.map(c => '<button type="button" data-cat="' + c + '">' + c + '</button>').join('');
-    const host = anchor.closest('.add-bar') || anchor.parentElement;
-    host.appendChild(menu);
+    menu.className = 'cat-menu floating';
+    menu.setAttribute('role', 'menu');
+    menu.innerHTML = list.map(c => '<button type="button" role="menuitem" class="cat-' + kind + (c === cur ? ' cur' : '') + '" data-cat="' + U.escapeHtml(c) + '">' + U.escapeHtml(c) + '</button>').join('');
+    document.body.appendChild(menu);
+    menuAnchor = anchor;
+    placeCatMenu(menu, anchor);
     menu.addEventListener('click', e => {
       const b = e.target.closest('[data-cat]');
       if (!b) return;
@@ -7264,16 +7467,27 @@ window.RecordsMemo = {
       closeMenus();
     });
   }
+  function replaceOpenMenu(e) {
+    const menu = document.querySelector('.cat-menu.floating');
+    if (!menu) return;
+    if (e && e.target && e.target.nodeType === 1 && menu.contains(e.target)) return; // scrolling the list itself
+    placeCatMenu(menu, menuAnchor);
+  }
+  window.addEventListener('scroll', replaceOpenMenu, true);
+  window.addEventListener('resize', replaceOpenMenu);
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', replaceOpenMenu);
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeMenus(); });
   window.RecordsCatMenu = openCatMenu;
 
   function editMoney(id) {
     const state = window.RecordsMoney.getState();
     const e = (state.entries || []).find(x => x.id === id);
     if (!e) return;
-    const catOpts = U.CATS.map(c => '<option value="' + U.escapeHtml(c) + '"' + (e.cat === c ? ' selected' : '') + '>' + U.escapeHtml(c) + '</option>').join('');
+    const catOpts = U.CATS.map(c => '<option value="' + U.escapeHtml(c) + '"' + (e.type === 'out' && e.cat === c ? ' selected' : '') + '>' + U.escapeHtml(c) + '</option>').join('');
+    const inOpts = U.IN_CATS.map(c => '<option value="' + U.escapeHtml(c) + '"' + (e.type === 'in' && e.cat === c ? ' selected' : '') + '>' + U.escapeHtml(c) + '</option>').join('');
     const payOpts = '<option value="">결제수단 (선택 안 함)</option>' + U.PAYS.map(p => '<option value="' + p + '"' + (e.pay === p ? ' selected' : '') + '>' + p + '</option>').join('');
     const srcNote = e.source === 'fixed' ? '<p class="gx-modal-note">고정지출로 자동 입력된 내역이에요. 고쳐도 다음 달 입력에는 영향이 없어요.</p>' : '';
-    window.RecordsModal.open({
+    const pm = window.RecordsModal.open({
       title: '항목 수정',
       body:
         srcNote +
@@ -7281,14 +7495,23 @@ window.RecordsMemo = {
         '<input type="number" name="amount" value="' + e.amount + '" min="1" step="1">' +
         '<input type="date" name="date" value="' + U.escapeHtml(e.date) + '">' +
         '<label class="modal-check"><input type="checkbox" name="isIn"' + (e.type === 'in' ? ' checked' : '') + '> 수입</label>' +
-        '<select name="cat">' + catOpts + '</select>' +
-        '<select name="pay" class="gx-paysel">' + payOpts + '</select>',
+        '<select name="cat" class="cat-out"' + (e.type === 'in' ? ' hidden' : '') + '>' + catOpts + '</select>' +
+        '<select name="inCat" class="cat-in"' + (e.type === 'in' ? '' : ' hidden') + '>' + inOpts + '</select>' +
+        '<select name="pay" class="gx-paysel"' + (e.type === 'in' ? ' hidden' : '') + '>' + payOpts + '</select>',
       actions: [
         { act: 'ok', label: '저장' },
         { act: 'delete', label: '삭제', className: 'danger' },
         { act: 'cancel', label: '취소', className: 'ghost' }
       ]
-    }).then(res => {
+    });
+    const mbx = document.getElementById('appModalBody');
+    const isInBox = mbx && mbx.querySelector('input[name="isIn"]');
+    if (isInBox) isInBox.addEventListener('change', () => {
+      const on = isInBox.checked;
+      const a = mbx.querySelector('select[name="cat"]'), b = mbx.querySelector('select[name="inCat"]'), c = mbx.querySelector('select[name="pay"]');
+      if (a) a.hidden = on; if (b) b.hidden = !on; if (c) c.hidden = on;
+    });
+    pm.then(res => {
       if (res.act === 'delete') {
         if (confirm('이 항목을 지울까요?')) window.RecordsMoney.remove(id);
         return;
@@ -7301,7 +7524,7 @@ window.RecordsMemo = {
       const typ = res.form.isIn ? 'in' : 'out';
       window.RecordsMoney.update(id, {
         name, amount, date, type: typ,
-        cat: typ === 'in' ? '수입' : (res.form.cat || e.cat),
+        cat: typ === 'in' ? (res.form.inCat || '기타') : (res.form.cat || (e.type === 'out' ? e.cat : '기타')),
         pay: typ === 'in' ? '' : (res.form.pay || '')
       });
     });
@@ -7323,6 +7546,7 @@ window.RecordsMemo = {
   let ledgerYm = U.ymOf(U.todayISO());
   let ledgerType = 'out';
   let ledgerCat = '식비';
+  let ledgerInCat = '용돈';
   let ledgerPay = '체크카드';
   let ledgerView = 'book';
   if (dateIn) dateIn.value = U.todayISO();
@@ -7330,8 +7554,11 @@ window.RecordsMemo = {
   function updateLedgerCatBtn() {
     if (!catBtn) return;
     if (!U.CATS.includes(ledgerCat)) ledgerCat = U.CATS[0];
-    catBtn.hidden = ledgerType === 'in';
-    catBtn.textContent = ledgerCat;
+    if (!U.IN_CATS.includes(ledgerInCat)) ledgerInCat = U.IN_CATS[0];
+    catBtn.hidden = false;
+    catBtn.textContent = ledgerType === 'in' ? ledgerInCat : ledgerCat;
+    catBtn.classList.toggle('cat-in', ledgerType === 'in');
+    catBtn.classList.toggle('cat-out', ledgerType !== 'in');
     const seg = form.querySelector('.seg');
     if (seg) {
       seg.dataset.type = ledgerType;
@@ -7447,8 +7674,18 @@ window.RecordsMemo = {
       .filter(x => x.n > 0)
       .sort((a, b) => b.n - a.n)
       .map(x =>
-        '<div class="cat"><div class="cat-row"><span class="cat-name">' + U.escapeHtml(x.c) + '</span><span class="cat-amt">' + U.fmtWon(x.n) + '</span></div>' +
+        '<div class="cat"><div class="cat-row"><span class="cat-name cat-out">' + U.escapeHtml(x.c) + '</span><span class="cat-amt">' + U.fmtWon(x.n) + '</span></div>' +
         '<div class="bar"><i style="width:' + (maxCat ? Math.round(x.n / maxCat * 100) : 0) + '%"></i></div></div>'
+      ).join('');
+    const inC = sum.inCats || {};
+    const maxIn = Math.max.apply(null, U.IN_CATS.map(c => inC[c] || 0).concat([0]));
+    const inCatHtml = U.IN_CATS
+      .map(c => ({ c, n: inC[c] || 0 }))
+      .filter(x => x.n > 0)
+      .sort((a, b) => b.n - a.n)
+      .map(x =>
+        '<div class="cat"><div class="cat-row"><span class="cat-name cat-in">' + U.escapeHtml(x.c) + '</span><span class="cat-amt">+' + U.fmtWon(x.n) + '</span></div>' +
+        '<div class="bar"><i style="width:' + (maxIn ? Math.round(x.n / maxIn * 100) : 0) + '%"></i></div></div>'
       ).join('');
     side.innerHTML =
       budgetHtml(sum) + fixedHtml() + wooriHtml() +
@@ -7459,7 +7696,9 @@ window.RecordsMemo = {
       '</div>' +
       '<div class="month-total"><p class="lbl">잔액</p><div class="num">' + U.fmtWon(sum.balance) + '<span class="won">원</span></div></div>' +
       '<div class="cats-label gx-catlbl"><span>지출 분류</span><button type="button" class="gx-pill" id="ledgerCatEdit">✎ 분류 편집</button></div>' +
-      (catHtml ? '<div class="cats">' + catHtml + '</div>' : '<p class="gx-note">이번 달 지출이 아직 없어요.</p>');
+      (catHtml ? '<div class="cats">' + catHtml + '</div>' : '<p class="gx-note">이번 달 지출이 아직 없어요.</p>') +
+      '<div class="cats-label gx-catlbl" style="margin-top:16px"><span>수입 분류</span><button type="button" class="gx-pill" id="ledgerInCatEdit">✎ 분류 편집</button></div>' +
+      (inCatHtml ? '<div class="cats in-cats">' + inCatHtml + '</div>' : '<p class="gx-note">이번 달 수입이 아직 없어요.</p>');
 
     const groups = [];
     const byDate = {};
@@ -7483,7 +7722,7 @@ window.RecordsMemo = {
           rows.map(e =>
             '<div class="spend-row' + (e.type === 'in' ? ' in' : '') + '" data-id="' + U.escapeHtml(e.id) + '" data-source="' + e.source + '">' +
             '<span class="name">' + U.escapeHtml(e.name) + '</span>' +
-            '<span class="chip">' + U.escapeHtml(e.type === 'in' ? '수입' : e.cat) + '</span>' +
+            '<span class="chip cat-' + (e.type === 'in' ? 'in' : 'out') + '" data-cat-chip="' + U.escapeHtml(e.id) + '" role="button" tabindex="0" title="눌러서 분류 바꾸기">' + U.escapeHtml(e.cat) + '</span>' +
             (e.pay && e.pay !== '체크카드' ? '<span class="chip ghost gx-pay">' + U.escapeHtml(e.pay) + '</span>' : '') +
             (e.source === 'daily' ? '<span class="chip ghost">매일 기록</span>' : '') +
             (e.source === 'ledger' ? '<span class="chip hand">직접 입력</span>' : '') +
@@ -7641,10 +7880,11 @@ window.RecordsMemo = {
   }
 
   /* ----- category editor ----- */
-  function openCatEditor() {
-    const counts = RM.catCounts();
-    const cardCounts = window.RecordsCards ? window.RecordsCards.catCounts() : {};
-    const rows = U.CATS.map(c => ({ orig: c, name: c }));
+  function openCatEditor(type) {
+    const kind = type === 'in' ? 'in' : 'out';
+    const counts = RM.catCounts(kind);
+    const cardCounts = (kind === 'out' && window.RecordsCards) ? window.RecordsCards.catCounts() : {};
+    const rows = (kind === 'in' ? U.IN_CATS : U.CATS).map(c => ({ orig: c, name: c }));
     const deleted = [];
     let confirmIdx = -1;
     function cnt(c) { return c ? (counts[c] || 0) + (cardCounts[c] || 0) : 0; }
@@ -7654,13 +7894,13 @@ window.RecordsMemo = {
         const n = cnt(r.orig);
         let h = '<div class="gx-cat' + (confirmIdx === i ? ' confirm' : '') + (locked ? ' locked' : '') + '" data-ri="' + i + '">' +
           (locked ? '<span class="hd"></span>' : '<span class="hd" data-drag="' + i + '" title="끌어서 순서 바꾸기">⋮⋮</span>') +
-          '<input type="text" class="nm" data-nm="' + i + '" value="' + U.escapeHtml(r.name) + '" maxlength="12"' + (locked ? ' readonly' : '') + '>' +
+          '<input type="text" class="nm cat-' + kind + '" data-nm="' + i + '" value="' + U.escapeHtml(r.name) + '" maxlength="12"' + (locked ? ' readonly' : '') + '>' +
           '<span class="cnt">' + (r.orig ? n + '건' : '새 분류') + '</span>' +
           (locked ? '<span class="lock">기본 · 삭제 불가</span>' : '<button type="button" class="del" data-cdel="' + i + '">' + (confirmIdx === i ? '삭제?' : '삭제') + '</button>') +
           '</div>';
         if (confirmIdx === i) {
           const a = counts[r.orig] || 0, b = cardCounts[r.orig] || 0;
-          h += '<div class="gx-cconf">‘' + U.escapeHtml(r.orig || r.name) + '’ 분류의 내역 ' + (a + b) + '건' + (r.orig ? '(가계부 ' + a + ' · 카드 ' + b + ')' : '') +
+          h += '<div class="gx-cconf">‘' + U.escapeHtml(r.orig || r.name) + '’ 분류의 내역 ' + (a + b) + '건' + (r.orig && kind === 'out' ? '(가계부 ' + a + ' · 카드 ' + b + ')' : '') +
             '은 <b>기타</b>로 옮겨져요. 분류만 사라지고 내역은 그대로 남아요. ' +
             '<button type="button" class="gx-btn" data-cdelok="' + i + '">옮기고 삭제</button> <button type="button" class="gx-btn" data-cdelno>취소</button></div>';
         }
@@ -7668,13 +7908,14 @@ window.RecordsMemo = {
       }).join('');
     }
     const body =
-      '<p class="gx-sub">이름을 바꾸고, ⋮⋮를 끌어 순서를 바꾸고, 새 분류를 추가해요. 가계부와 카드사용내역이 같은 분류를 써요.</p>' +
+      (kind === 'in' ? '<p class="gx-sub">수입 분류예요. 파란 테두리로 표시돼요. 이름을 바꾸고, ⋮⋮를 끌어 순서를 바꾸고, 새 분류를 추가해요.</p>'
+        : '<p class="gx-sub">지출 분류예요. 빨간 테두리로 표시돼요. 이름을 바꾸고, ⋮⋮를 끌어 순서를 바꾸고, 새 분류를 추가해요. 가계부와 카드사용내역이 같은 분류를 써요.</p>') +
       '<div class="gx-cats" id="gxCats">' + rowsHtml() + '</div>' +
       '<div class="gx-addrow"><input type="text" class="gx-fin gx-newcat" id="gxNewCat" placeholder="새 분류 이름 (예: 반려동물)" maxlength="12"><button type="button" class="gx-btn pri" id="gxCatAdd">+ 추가</button></div>' +
-      '<div class="gx-rule">• 이름을 바꾸면 이미 적어 둔 내역도 새 이름으로 바뀌어요.<br>• 분류를 지우면 그 분류 내역은 ‘기타’로 옮겨져요. ‘기타’는 지울 수 없어요.<br>• 순서는 입력할 때 분류 버튼과 지출 분류 그래프에 그대로 반영돼요.<br>• 저장을 눌러야 바뀌어요.</div>' +
+      '<div class="gx-rule">• 이름을 바꾸면 이미 적어 둔 내역도 새 이름으로 바뀌어요.<br>• 분류를 지우면 그 분류 내역은 ‘기타’로 옮겨져요. ‘기타’는 지울 수 없어요.<br>• 순서는 입력할 때 분류 버튼과 ' + (kind === 'in' ? '수입' : '지출') + ' 분류 그래프에 그대로 반영돼요.<br>• 저장을 눌러야 바뀌어요.</div>' +
       '<div class="gx-foot"><b id="gxCatCount">분류 ' + rows.length + '개</b></div>';
     const p = window.RecordsModal.open({
-      title: '지출 분류 편집',
+      title: kind === 'in' ? '수입 분류 편집' : '지출 분류 편집',
       wide: true,
       body,
       actions: [{ act: 'ok', label: '저장', className: 'main' }, { act: 'cancel', label: '닫기', className: 'ghost' }]
@@ -7776,7 +8017,7 @@ window.RecordsMemo = {
         if (r.orig && nm !== r.orig) renames[r.orig] = nm;
         if (!list.includes(nm)) list.push(nm);
       });
-      RM.applyCatEdit({ list, renames, deleted });
+      RM.applyCatEdit({ list, renames, deleted }, kind);
     });
   }
 
@@ -7794,6 +8035,7 @@ window.RecordsMemo = {
     if (e.target.closest('#ledgerBudgetEdit')) { openBudgetEdit(); return; }
     if (e.target.closest('[data-fixed-manage]')) { openFixedManager(); return; }
     if (e.target.closest('#ledgerCatEdit')) { openCatEditor(); return; }
+    if (e.target.closest('#ledgerInCatEdit')) { openCatEditor('in'); return; }
     const go = e.target.closest('[data-view-go]');
     if (go) { setView(go.dataset.viewGo); return; }
     if (!e.target.closest('#ledgerPrevEdit')) return;
@@ -7816,7 +8058,8 @@ window.RecordsMemo = {
     const pay = e.target.closest('[data-pay]');
     if (pay) { ledgerPay = pay.dataset.pay; updateLedgerCatBtn(); return; }
     if (e.target.closest('#ledgerCatBtn')) {
-      openCatMenu(catBtn, v => { ledgerCat = v; updateLedgerCatBtn(); });
+      const t = ledgerType;
+      openCatMenu(catBtn, v => { if (t === 'in') ledgerInCat = v; else ledgerCat = v; updateLedgerCatBtn(); }, t, t === 'in' ? ledgerInCat : ledgerCat);
     }
   });
   form.addEventListener('submit', e => {
@@ -7828,7 +8071,7 @@ window.RecordsMemo = {
     const date = dateIn && /^\d{4}-\d{2}-\d{2}$/.test(dateIn.value) ? dateIn.value : U.todayISO();
     const partial = {
       date, type: ledgerType, name, amount,
-      cat: ledgerType === 'in' ? '수입' : ledgerCat,
+      cat: ledgerType === 'in' ? ledgerInCat : ledgerCat,
       source: 'ledger'
     };
     if (ledgerType === 'out') partial.pay = ledgerPay;
@@ -7843,6 +8086,12 @@ window.RecordsMemo = {
     if (del) {
       if (confirm('이 항목을 지울까요?')) RM.remove(del.dataset.del);
       return;
+    }
+    const chip = e.target.closest('[data-cat-chip]');
+    if (chip) {
+      const id = chip.getAttribute('data-cat-chip');
+      const en = (RM.getState().entries || []).find(x => x.id === id);
+      if (en) { openCatMenu(chip, v => { RM.update(id, { cat: v }); }, en.type, en.cat); return; }
     }
     const row = e.target.closest('.spend-row[data-id]');
     if (row) editMoney(row.dataset.id);
@@ -8838,6 +9087,7 @@ window.RecordsMemo = {
     tasksEl.innerHTML = groups.length ? groups.map(([sid, items]) =>
       '<div class="grp"><p class="grp-name"><span class="dot" style="background:' + subjColor(sid) + '"></span>' + esc(subjName(sid)) + '</p>' +
       items.map(t => '<div class="item' + (t.done ? ' done' : '') + '" data-id="' + esc(t.id) + '">' +
+        '<span class="st-hd" data-st-drag="1" aria-label="순서 바꾸기" title="끌어서 순서 바꾸기">⠿</span>' +
         '<button type="button" class="cb" role="checkbox" aria-checked="' + (t.done ? 'true' : 'false') + '" aria-label="완료">' + (t.done ? '✓' : '') + '</button>' +
         '<span class="t" title="눌러서 고치기">' + esc(t.text) + '</span></div>').join('') + '</div>'
     ).join('') : '<p class="empty-msg">오늘 공부할 내용을 과목별로 적어 보세요.</p>';
@@ -8986,7 +9236,151 @@ window.RecordsMemo = {
     else if (b.dataset.act === 'pause') pauseTimer();
     else if (b.dataset.act === 'stop') stopTimer();
   });
+  /* 2026-12-10: drag across the ten-minute grid (fills the time range from the first cell to the current one).
+     mouse/pen: press and drag. touch: hold a cell ~0.25s, then drag (a quick swipe still scrolls the page).
+     The first cell decides the mode: starting on a cell already painted with the chosen subject
+     (or any painted cell when no subject is chosen) erases, otherwise it paints with the chosen subject. */
+  let tmDrag = null;
+  let tmSuppressClick = false;
+  function tmCellAt(x, y) {
+    const el = document.elementFromPoint(x, y);
+    const c = el && el.closest ? el.closest('#studyTm [data-idx]') : null;
+    return c;
+  }
+  // the drag covers a time range: every cell from the first cell to the cell under the pointer
+  // (in time order) gets the action; cells left outside the range again go back to how they were
+  function tmApplyRange(toIdx) {
+    if (!tmDrag || !Number.isInteger(toIdx)) return;
+    tmDrag.cur = toIdx;
+    const a = Math.min(tmDrag.from, toIdx), z = Math.max(tmDrag.from, toIdx);
+    const d = ensureDay(viewDate);
+    const touched = new Set(tmDrag.touched);
+    for (let i = a; i <= z; i++) touched.add(i);
+    touched.forEach(i => {
+      const inRange = i >= a && i <= z;
+      const orig = tmDrag.orig[i];
+      let next;
+      if (!inRange) next = orig;
+      else next = tmDrag.mode === 'erase' ? undefined : tmDrag.sid;
+      if (next) d.cells[i] = next; else delete d.cells[i];
+      const btn = tmEl.querySelector('[data-idx="' + i + '"]');
+      if (btn) btn.style.background = next ? subjColor(next) : '';
+    });
+    tmDrag.touched = touched;
+    tmDrag.changed = true;
+  }
+  function tmIdxAt(x, y) {
+    const c = tmCellAt(x, y);
+    if (c) return Number(c.dataset.idx);
+    // pointer left the grid: clamp to the nearest row/column so fast drags still work
+    const cs = tmEl.querySelectorAll('[data-idx]');
+    if (!cs.length) return null;
+    const r0 = cs[0].getBoundingClientRect(), rl = cs[cs.length - 1].getBoundingClientRect();
+    const cw = r0.width, ch = r0.height;
+    const col = Math.max(0, Math.min(5, Math.floor((x - r0.left) / cw)));
+    const row = Math.max(0, Math.min(23, Math.floor((y - r0.top) / ch)));
+    if (y < r0.top || y > rl.bottom || x < r0.left || x > rl.right) return row * 6 + col;
+    return null;
+  }
+  function tmBegin() {
+    const d = getDay(viewDate);
+    const idx = Number(tmDrag.start.dataset.idx);
+    const sid = state.selSid && findSubj(state.selSid) ? state.selSid : null;
+    const cur = d.cells[idx];
+    if (cur && (cur === sid || !sid)) tmDrag.mode = 'erase';
+    else if (sid) tmDrag.mode = 'paint';
+    else { toast('먼저 과목을 골라 주세요.'); tmDrag = null; return; }
+    tmDrag.sid = sid;
+    tmDrag.active = true;
+    tmDrag.from = idx;
+    tmDrag.orig = Object.assign({}, d.cells);
+    tmDrag.touched = new Set();
+    tmEl.classList.add('painting');
+    tmApplyRange(idx);
+  }
+  function tmEnd(cancelled) {
+    if (!tmDrag) return;
+    clearTimeout(tmDrag.timer);
+    const was = tmDrag;
+    tmDrag = null;
+    tmEl.classList.remove('painting');
+    if (!was.active) return;
+    tmSuppressClick = true;
+    setTimeout(() => { tmSuppressClick = false; }, 450);
+    if (was.changed) { pruneDay(viewDate); save(); }
+    renderBars(); renderTm(); renderHeat();
+  }
+  tmEl.addEventListener('pointerdown', e => {
+    if (e.button) return;
+    const c = e.target.closest('[data-idx]');
+    if (!c) return;
+    tmDrag = { pid: e.pointerId, start: c, x: e.clientX, y: e.clientY, active: false, changed: false, touch: e.pointerType === 'touch' };
+    if (!tmDrag.touch) {
+      e.preventDefault();
+      try { tmEl.setPointerCapture(e.pointerId); } catch (err) {}
+      tmBegin();
+    } else {
+      tmDrag.timer = setTimeout(() => { if (tmDrag && !tmDrag.active) tmBegin(); }, 250);
+    }
+  });
+  tmEl.addEventListener('pointermove', e => {
+    if (!tmDrag || e.pointerId !== tmDrag.pid) return;
+    if (!tmDrag.active) {
+      // finger moved before the hold finished: let the page scroll
+      if (Math.hypot(e.clientX - tmDrag.x, e.clientY - tmDrag.y) > 8) { clearTimeout(tmDrag.timer); tmDrag = null; }
+      return;
+    }
+    const i = tmIdxAt(e.clientX, e.clientY);
+    if (i != null && i !== tmDrag.cur) tmApplyRange(i);
+  });
+  tmEl.addEventListener('touchmove', e => { if (tmDrag && tmDrag.active) e.preventDefault(); }, { passive: false });
+  tmEl.addEventListener('pointerup', () => tmEnd(false));
+  tmEl.addEventListener('pointercancel', () => tmEnd(true));
+  tmEl.addEventListener('lostpointercapture', () => { if (tmDrag && tmDrag.active && !tmDrag.touch) tmEnd(false); });
+  tmEl.addEventListener('contextmenu', e => { if (e.target.closest('[data-idx]')) e.preventDefault(); });
+
+  /* 2026-12-10: reorder study tasks with the ⠿ handle (inside the same subject group) */
+  let stDrag = null;
+  tasksEl.addEventListener('pointerdown', e => {
+    const h = e.target.closest('[data-st-drag]');
+    if (!h || e.button) return;
+    const row = h.closest('.item[data-id]');
+    if (!row) return;
+    e.preventDefault();
+    stDrag = { id: row.dataset.id, row, grp: row.closest('.grp'), moved: false };
+    row.classList.add('dragging');
+    try { h.setPointerCapture(e.pointerId); } catch (err) {}
+  });
+  tasksEl.addEventListener('pointermove', e => {
+    if (!stDrag) return;
+    const el = document.elementFromPoint(e.clientX, e.clientY);
+    const over = el && el.closest ? el.closest('.item[data-id]') : null;
+    if (!over || over === stDrag.row || over.closest('.grp') !== stDrag.grp) return;
+    const rows = [...stDrag.grp.querySelectorAll('.item[data-id]')];
+    const from = rows.indexOf(stDrag.row), to = rows.indexOf(over);
+    if (from < 0 || to < 0) return;
+    if (from < to) over.after(stDrag.row); else over.before(stDrag.row);
+    stDrag.moved = true;
+  });
+  function stEnd() {
+    if (!stDrag) return;
+    const was = stDrag;
+    stDrag = null;
+    was.row.classList.remove('dragging');
+    if (!was.moved) return;
+    const d = ensureDay(viewDate);
+    const ids = [...tasksEl.querySelectorAll('.item[data-id]')].map(x => x.dataset.id);
+    const byId = new Map(d.tasks.map(t => [t.id, t]));
+    const next = ids.map(id => byId.get(id)).filter(Boolean);
+    d.tasks.forEach(t => { if (!next.includes(t)) next.push(t); });
+    d.tasks = next;
+    save(); renderTasks();
+  }
+  tasksEl.addEventListener('pointerup', stEnd);
+  tasksEl.addEventListener('pointercancel', stEnd);
+
   tmEl.addEventListener('click', e => {
+    if (tmSuppressClick) { tmSuppressClick = false; return; }
     const c = e.target.closest('[data-idx]');
     if (!c) return;
     const idx = Number(c.dataset.idx);
@@ -9795,6 +10189,7 @@ function moneyPayload(state) {
     openingMonth: s.openingMonth || null,
     entries: Array.isArray(s.entries) ? s.entries : [],
     cats: Array.isArray(s.cats) ? s.cats : null,
+    inCats: Array.isArray(s.inCats) ? s.inCats : null,
     budget: s.budget && typeof s.budget === "object" ? s.budget : null,
     fixed: Array.isArray(s.fixed) ? s.fixed : [],
     fixedSkips: Array.isArray(s.fixedSkips) ? s.fixedSkips : [],
@@ -9958,7 +10353,7 @@ function mergeMoney(cloud, local) {
   const skips = Array.from(new Set([].concat(c.fixedSkips || [], l.fixedSkips || [])));
   return {
     v: Math.max(c.v || 1, l.v || 1), openingBalance, openingMonth, entries: Array.from(byId.values()),
-    cats: l.cats || c.cats || null, budget: l.budget || c.budget || null, fixed: Array.from(fx.values()), fixedSkips: skips
+    cats: l.cats || c.cats || null, inCats: l.inCats || c.inCats || null, budget: l.budget || c.budget || null, fixed: Array.from(fx.values()), fixedSkips: skips
   };
 }
 
@@ -10068,7 +10463,10 @@ async function uploadDaily(uid, state) {
     toast("매일 기록 데이터가 너무 커서 계정에 올리지 못했어요.");
     return;
   }
-  await setDoc(dailyRef(uid), data, { merge: true });
+  // 2026-12-10: no { merge: true } here. With merge, a day removed locally (e.g. the heart was the only
+  // thing on that day and it was turned off) was never removed from the cloud copy, so the old day came
+  // back with the next sync and the heart turned itself on again. The payload is the full daily state.
+  await setDoc(dailyRef(uid), data);
 }
 async function uploadDday(uid, state) {
   const data = ddayPayload(state);
