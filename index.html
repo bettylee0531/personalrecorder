@@ -5673,6 +5673,8 @@ window.RecordsMemo = {
   let sdPick = null;      /* id whose 날짜 정하기 picker is open */
   let sdEdit = null;      /* id being edited */
   let sdDoneOpen = false; /* show finished someday items */
+  let sdDupGuard = null, sdDupGuardAt = 0;
+  let sdClearAdd = false; /* 2026-12-15b: after adding, do not restore the typed text into the input */
 
   function sdValid(x) { return x && typeof x.id === 'string' && typeof x.text === 'string'; }
   function sdGoneObj(g) {
@@ -5778,7 +5780,7 @@ window.RecordsMemo = {
     const done = all.filter(x => x.done);
     const stars = open.filter(x => x.star).length;
     const active = document.activeElement;
-    const keepAdd = active && active.id === 'sdAddInput' ? { v: active.value, s: active.selectionStart } : null;
+    const keepAdd = !sdClearAdd && active && active.id === 'sdAddInput' ? { v: active.value, s: active.selectionStart } : null;
     const keepEdit = active && active.classList && active.classList.contains('sd-edit-in') ? { v: active.value, s: active.selectionStart } : null;
     let h = '<div class="sd' + (sdOpen ? '' : ' closed') + '">' +
       '<button type="button" class="sd-head" data-sd-toggle="1" aria-expanded="' + sdOpen + '">' +
@@ -5802,6 +5804,7 @@ window.RecordsMemo = {
     const foot = box.querySelector('.sd-foot-m');
     if (foot && !(window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches)) foot.hidden = true;
     if (keepAdd) { const i = document.getElementById('sdAddInput'); if (i) { i.value = keepAdd.v; i.focus(); try { i.setSelectionRange(keepAdd.s, keepAdd.s); } catch (e) {} } }
+    if (sdClearAdd) { const i = document.getElementById('sdAddInput'); if (i) { i.value = ''; i.focus(); } }
     placeSdPick();
     if (sdEdit) {
       const i = box.querySelector('.sd-edit-in');
@@ -5823,6 +5826,32 @@ window.RecordsMemo = {
   window.addEventListener('resize', placeSdPick);
   document.addEventListener('scroll', placeSdPick, true);
 
+  /* 2026-12-15b: Enter used to leave the typed text in the box, because renderSomeday() kept the
+     focused input's value across the re-render. Clear it explicitly, and again shortly after in case
+     a Korean IME commits its composition after Enter. */
+  function sdSubmitAdd(text) {
+    const i0 = document.getElementById('sdAddInput');
+    const v = (text != null ? text : '') || (i0 ? i0.value : '');
+    const tn = window.RecordsIme.nfc(v || '').replace(/\s+/g, ' ').trim();
+    if (tn && sdDupGuard === tn && performance.now() - sdDupGuardAt < 700) {
+      /* same text submitted again before the user typed anything new (e.g. IME Enter followed by a second Enter): ignore the repeat */
+      const j = document.getElementById('sdAddInput'); if (j) { j.value = ''; }
+      return false;
+    }
+    sdClearAdd = true;
+    let ok = false;
+    try { ok = sdAdd(v); } finally { sdClearAdd = false; }
+    const clear = () => { const j = document.getElementById('sdAddInput'); if (j && ok) { if (j.value !== '') j.value = ''; } };
+    clear();
+    if (ok) {
+      const j = document.getElementById('sdAddInput'); if (j) j.focus();
+      requestAnimationFrame(clear);
+      setTimeout(clear, 0);
+      setTimeout(clear, 60);
+    }
+    if (ok) { sdDupGuard = tn; sdDupGuardAt = performance.now(); }
+    return ok;
+  }
   function sdAdd(text) {
     const t = window.RecordsIme.nfc(text || '').replace(/\s+/g, ' ').trim();
     if (!t) return false;
@@ -5874,7 +5903,7 @@ window.RecordsMemo = {
       }
       if (e.target.closest('[data-sd-add]')) {
         const i = document.getElementById('sdAddInput');
-        if (i && sdAdd(i.value)) { const j = document.getElementById('sdAddInput'); if (j) { j.value = ''; j.focus(); } }
+        if (i) sdSubmitAdd(i.value);
         return;
       }
       if (e.target.closest('[data-sd-done-toggle]')) { sdDoneOpen = !sdDoneOpen; renderSomeday(); return; }
@@ -5900,6 +5929,7 @@ window.RecordsMemo = {
       }
     });
     box.addEventListener('input', e => {
+      if (e.target.id === 'sdAddInput' && e.isTrusted !== false) sdDupGuard = null;
       const inp = e.target.closest('.sd-pick-date');
       if (!inp) return;
       const go = inp.parentNode.querySelector('.go');
@@ -5909,9 +5939,24 @@ window.RecordsMemo = {
     });
     box.addEventListener('keydown', e => {
       if (e.target.id === 'sdAddInput') {
-        if (e.key === 'Enter' && !window.RecordsIme.isEventComposing(e)) {
+        if (e.key === 'Enter') {
+          if (window.RecordsIme.isEventComposing(e) || e.isComposing || e.keyCode === 229) {
+            /* Korean IME: Enter only finishes the composition. Add right after it is committed. */
+            const el = e.target;
+            if (!el._sdEnterAfterComp) {
+              el._sdEnterAfterComp = true;
+              const onEnd = () => {
+                el.removeEventListener('compositionend', onEnd);
+                el._sdEnterAfterComp = false;
+                setTimeout(() => { const j = document.getElementById('sdAddInput'); sdSubmitAdd(j ? j.value : el.value); }, 0);
+              };
+              el.addEventListener('compositionend', onEnd);
+              setTimeout(() => { if (el._sdEnterAfterComp) { el.removeEventListener('compositionend', onEnd); el._sdEnterAfterComp = false; } }, 500);
+            }
+            return;
+          }
           e.preventDefault();
-          if (sdAdd(e.target.value)) { const j = document.getElementById('sdAddInput'); if (j) j.focus(); }
+          sdSubmitAdd(e.target.value);
         }
       } else if (e.target.classList.contains('sd-edit-in')) {
         if (e.key === 'Enter' && !window.RecordsIme.isEventComposing(e)) { e.preventDefault(); sdFinishEdit(true); }
