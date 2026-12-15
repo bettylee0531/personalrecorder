@@ -2070,6 +2070,115 @@
   .sch-dhead em { font-style: normal; color: #9aa5b3; font-size: 12px; }
   .sch-past-t { display: block; width: 100%; text-align: left; border: 0; border-top: 1px dashed #e3e7ec; background: none; color: #8a95a3; font: inherit; font-size: 13px; padding: 10px 2px 6px; margin-top: 10px; cursor: pointer; -webkit-text-stroke: 0; }
 
+  /* ===== 2026-12-15: 언젠가 할 일 ===== */
+  #somedayBox:empty { display: none; }
+  #todo .sd {
+    background: rgba(255,255,255,.9); border: 1px solid #e6e6e6; border-radius: 8px;
+    margin: 0 0 14px; padding: 8px 12px 10px;
+  }
+  #todo .sd.closed { padding-bottom: 8px; }
+  #todo .sd-head {
+    display: flex; align-items: center; gap: 8px; width: 100%;
+    border: 0; background: none; padding: 2px 0; cursor: pointer; text-align: left;
+    font: inherit; color: #2b2b2b;
+  }
+  #todo .sd-caret { display: inline-block; width: 14px; color: #888; font-size: 12px; transition: transform .15s; -webkit-text-stroke: 0; }
+  #todo .sd.closed .sd-caret { transform: rotate(-90deg); }
+  #todo .sd-title { font-size: 17px; -webkit-text-stroke: calc(1.5px * 17 / 44) rgba(255,255,255,.9); }
+  #todo .sd-badge {
+    min-width: 20px; height: 20px; padding: 0 6px; border-radius: 10px; background: #1E3A5F; color: #fff;
+    font: 700 12px/20px 'Inter', sans-serif; text-align: center; -webkit-text-stroke: 0;
+  }
+  #todo .sd-badge.zero { background: #e3e6ea; color: #8a8a8a; }
+  #todo .sd-stars { font-size: 12.5px; color: #b08a1e; -webkit-text-stroke: 0; }
+  #todo .sd-hint { margin-left: auto; font-size: 12px; color: #a0a0a0; -webkit-text-stroke: 0; }
+  #todo .sd-add { display: flex; gap: 6px; margin: 8px 0 6px; }
+  #todo .sd-add input {
+    flex: 1; min-width: 0; border: 1px solid #e0e0e0; border-radius: 6px; background: #fff;
+    padding: 6px 10px; font: inherit; font-size: 14px; outline: none;
+    -webkit-text-stroke: calc(1.5px * 14 / 44) #fff;
+  }
+  #todo .sd-add input:focus { border-color: #9fb0c6; }
+  #todo .sd-add button {
+    border: 1px solid #1E3A5F; background: #1E3A5F; color: #fff; border-radius: 6px;
+    padding: 5px 14px; font: inherit; font-size: 14px; cursor: pointer; -webkit-text-stroke: 0;
+  }
+  #todo .sd-list { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 6px 10px; }
+  #todo .sd-list:empty { display: none; }
+  #todo .sd-empty { color: #aaa; font-size: 13.5px; padding: 8px 2px 4px; -webkit-text-stroke: 0; }
+  #todo .sd-item {
+    display: flex; align-items: center; gap: 6px; position: relative;
+    padding: 5px 6px 5px 4px; border: 1px solid #eeeeee; border-radius: 6px; background: #fafafa;
+    touch-action: pan-y; -webkit-user-select: none; user-select: none;
+  }
+  #todo .sd-item.star { background: #fffdf5; border-color: #f0e3b8; }
+  #todo .sd-item.sd-editing { -webkit-user-select: text; user-select: text; }
+  #todo .sd-grip {
+    flex: 0 0 auto; color: #c2c2c2; font-size: 14px; line-height: 1; padding: 2px 1px; cursor: grab; -webkit-text-stroke: 0;
+  }
+  #todo .sd-star {
+    flex: 0 0 auto; border: 0; background: none; padding: 0 1px; font-size: 17px; line-height: 1;
+    color: #cfcfcf; cursor: pointer; -webkit-text-stroke: 0;
+  }
+  #todo .sd-star.on { color: #e0aa1f; }
+  #todo .sd-check {
+    width: 15px; height: 15px; flex: 0 0 15px; padding: 0; border: 1.5px solid #bbb; border-radius: 4px; background: #fff;
+    display: flex; align-items: center; justify-content: center; color: #fff; font: 700 10px 'Inter', sans-serif;
+    -webkit-text-stroke: 0; cursor: pointer;
+  }
+  #todo .sd-item.done .sd-check { background: #3a3a3a; border-color: #3a3a3a; }
+  #todo .sd-body { flex: 1; min-width: 0; display: flex; flex-direction: column; }
+  #todo .sd-txt { font-size: 14px; line-height: 1.3; word-break: keep-all; overflow-wrap: anywhere; cursor: text;
+    -webkit-text-stroke: calc(1.5px * 14 / 44) #fafafa; }
+  #todo .sd-item.done .sd-txt { color: #999; text-decoration: line-through; }
+  #todo .sd-age { font-size: 11px; color: #b3b3b3; line-height: 1.2; margin-top: 1px; -webkit-text-stroke: 0; }
+  #todo .sd-age.old { color: #b58b6a; }
+  #todo .sd-edit-in {
+    width: 100%; border: 0; border-bottom: 1px solid #ccc; background: transparent; outline: none; font: inherit; font-size: 14px;
+    -webkit-text-stroke: calc(1.5px * 14 / 44) #fafafa;
+  }
+  #todo .sd-date-btn {
+    flex: 0 0 auto; border: 1px solid #cfd8e3; background: #fff; color: #1E3A5F; border-radius: 12px;
+    padding: 2px 8px; font: inherit; font-size: 12px; cursor: pointer; white-space: nowrap; -webkit-text-stroke: 0;
+  }
+  #todo .sd-date-btn:hover, #todo .sd-date-btn.on { background: #eef3f9; }
+  #todo .sd-del {
+    flex: 0 0 auto; border: 0; background: none; color: #ccc; font: 12px 'Inter', sans-serif; padding: 0 2px; cursor: pointer; -webkit-text-stroke: 0;
+  }
+  #todo .sd-del:hover { color: #e55; }
+  @media (hover: hover) and (pointer: fine) {
+    #todo .sd-item .sd-del { opacity: 0; }
+    #todo .sd-item:hover .sd-del, #todo .sd-item .sd-del:focus { opacity: 1; }
+  }
+  #todo .sd-pick {
+    position: fixed; left: 0; top: 0; z-index: 240; width: 250px; max-width: calc(100vw - 40px);
+    background: #fff; border: 1px solid #dfe3e8; border-radius: 8px; box-shadow: 0 6px 18px rgba(0,0,0,.13); padding: 9px 10px;
+  }
+  #todo .sd-pick .ttl { font-size: 13px; color: #555; margin-bottom: 6px; -webkit-text-stroke: 0; }
+  #todo .sd-pick .quick { display: flex; gap: 5px; margin-bottom: 7px; flex-wrap: wrap; }
+  #todo .sd-pick .quick button {
+    border: 1px solid #dde3ea; background: #fff; color: #444; border-radius: 12px; padding: 2px 9px; font: inherit; font-size: 12.5px; cursor: pointer; -webkit-text-stroke: 0;
+  }
+  #todo .sd-pick .quick button:hover { background: #eef3f9; }
+  #todo .sd-pick .row2 { display: flex; gap: 5px; align-items: center; }
+  #todo .sd-pick input[type=date] { flex: 1; min-width: 0; border: 1px solid #dde3ea; border-radius: 6px; padding: 3px 5px; font: 13px 'Inter', sans-serif; color: #333; }
+  #todo .sd-pick .go { border: 0; background: #1E3A5F; color: #fff; border-radius: 6px; padding: 4px 9px; font: inherit; font-size: 12.5px; cursor: pointer; white-space: nowrap; -webkit-text-stroke: 0; }
+  #todo .sd-pick .go:disabled { background: #c9d0d8; }
+  #todo .day.sd-over { outline: 2px dashed #1E3A5F; outline-offset: -2px; background: #f1f5fb; }
+  .sd-ghost {
+    position: fixed; z-index: 200; pointer-events: none; background: #fff; border: 1px solid #1E3A5F; border-radius: 6px;
+    padding: 5px 10px; font: 14px 'Do Hyeon', sans-serif; color: #2b2b2b; box-shadow: 0 6px 16px rgba(0,0,0,.16); max-width: 240px;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis; opacity: .95;
+  }
+  #todo .sd-item.sd-dragging { opacity: .45; }
+  #todo .sd-foot { margin-top: 6px; font-size: 12px; color: #a0a0a0; -webkit-text-stroke: 0; }
+  @media (max-width: 860px) {
+    #todo .sd-list { grid-template-columns: minmax(0, 1fr); }
+    #todo .sd-hint { display: none; }
+    #todo .sd { padding: 7px 9px 9px; }
+  }
+  @media (hover: none), (pointer: coarse) { #todo .sd-grip { display: none; } }
+
 </style>
 </head>
 <body>
@@ -2118,6 +2227,7 @@
     </div>
     <div class="streak" id="streak"></div>
   </div>
+  <div id="somedayBox"></div>
   <div id="weekView"></div>
 </div>
 </section>
@@ -2917,6 +3027,7 @@ window.RecordsMemo = {
           : [];
         readSchedules(data, state);
       }
+      sdReadInto(state, data);
     } catch (e) {
       state = defaultState();
     }
@@ -2932,6 +3043,7 @@ window.RecordsMemo = {
   function save(opts) {
     try { localStorage.setItem(KEY, JSON.stringify(state)); }
     catch (e) { alert('저장 공간이 부족해요.'); }
+    sdMirrorWrite();
     if ((!opts || !opts.localOnly) && window.RecordsCloud) window.RecordsCloud.onTodosSave(state);
     try { document.dispatchEvent(new CustomEvent('records-schedule-change')); } catch (e) {}
   }
@@ -2948,8 +3060,18 @@ window.RecordsMemo = {
       readSchedules(data, next);
       if (Number.isFinite(data.v)) next.v = data.v;
     }
+    sdReadInto(next, data);
+    // Keep someday items that exist only in this browser (e.g. added while signed out), unless deleted/scheduled.
+    if (data && Array.isArray(data.someday) && Array.isArray(state.someday)) {
+      const m = sdMerge(next, state);
+      if (JSON.stringify(m.someday) !== JSON.stringify(next.someday) || JSON.stringify(m.somedayGone) !== JSON.stringify(next.somedayGone || {})) next._sdMergedLocal = true;
+      next.someday = m.someday; next.somedayGone = m.somedayGone;
+    }
+    const sdPushBack = !!(next._sdFromMirror || next._sdMergedLocal);
+    delete next._sdFromMirror; delete next._sdMergedLocal;
     state = next;
     save({ localOnly: true });
+    if (sdPushBack) setTimeout(() => { if (window.RecordsCloud) window.RecordsCloud.onTodosSave(state); }, 400);
     render();
     schRefreshOpen();
   }
@@ -3683,6 +3805,7 @@ window.RecordsMemo = {
     renderDateNav(today);
     renderStreak(today);
     renderWeek(today);
+    renderSomeday();
     if (window.RecordsDaily && window.RecordsDaily.refreshCal) window.RecordsDaily.refreshCal();
   }
 
@@ -5536,6 +5659,375 @@ window.RecordsMemo = {
   document.addEventListener('click', e => {
     if (e.target.closest && e.target.closest('#schOpenBtn')) openSchedule(null);
   });
+
+
+  /* ===================== 2026-12-15: 언젠가 할 일 =====================
+     Items without a date live in state.someday [{id, text, star, done, created, at, upd}].
+     Deletions / scheduling are remembered in state.somedayGone {id: time} so a merge never brings them back.
+     A mirror copy is kept in localStorage "records-someday" so an older app version that rewrites
+     "records-todos" without these fields cannot lose the list. */
+  const SD_MIRROR = 'records-someday';
+  const SD_OPEN = 'records-someday-open';
+  let sdOpen = true;
+  try { sdOpen = localStorage.getItem(SD_OPEN) !== '0'; } catch (e) {}
+  let sdPick = null;      /* id whose 날짜 정하기 picker is open */
+  let sdEdit = null;      /* id being edited */
+  let sdDoneOpen = false; /* show finished someday items */
+
+  function sdValid(x) { return x && typeof x.id === 'string' && typeof x.text === 'string'; }
+  function sdGoneObj(g) {
+    const o = {};
+    if (g && typeof g === 'object' && !Array.isArray(g)) Object.keys(g).forEach(k => { if (Number.isFinite(g[k])) o[k] = g[k]; });
+    return o;
+  }
+  function sdMirrorRead() {
+    try { const m = JSON.parse(localStorage.getItem(SD_MIRROR) || 'null'); return m && typeof m === 'object' ? m : null; }
+    catch (e) { return null; }
+  }
+  function sdMirrorWrite() {
+    if (!Array.isArray(state.someday)) return;
+    try { localStorage.setItem(SD_MIRROR, JSON.stringify({ v: 1, someday: state.someday, somedayGone: state.somedayGone || {} })); } catch (e) {}
+  }
+  /* fill state.someday from data; if data has no someday field (written by an older version), use the mirror */
+  function sdReadInto(target, data) {
+    let src = data, fromMirror = false;
+    if (!data || !Array.isArray(data.someday)) {
+      const m = sdMirrorRead();
+      if (m && Array.isArray(m.someday)) { src = m; fromMirror = true; }
+      else if (Array.isArray(state.someday)) {
+        /* cloud doc has no someday yet (never written by the new version): keep what this browser loaded */
+        target._sdFromMirror = state.someday.length > 0;
+        if (target !== state) { target.someday = state.someday; target.somedayGone = state.somedayGone || {}; }
+        return;
+      } else { target.someday = []; target.somedayGone = {}; return; }
+    }
+    target.someday = src.someday.filter(sdValid).map(x => Object.assign({}, x));
+    target.somedayGone = sdGoneObj(src.somedayGone);
+    if (fromMirror) target._sdFromMirror = true;
+  }
+  function sdMerge(a, b) {
+    const gone = Object.assign({}, sdGoneObj(a && a.somedayGone));
+    const bg = sdGoneObj(b && b.somedayGone);
+    Object.keys(bg).forEach(k => { gone[k] = Math.max(gone[k] || 0, bg[k]); });
+    const byId = new Map();
+    [].concat((a && a.someday) || [], (b && b.someday) || []).forEach(x => {
+      if (!sdValid(x)) return;
+      const prev = byId.get(x.id);
+      if (!prev) { byId.set(x.id, Object.assign({}, x)); return; }
+      const xNew = (x.upd || x.at || 0) >= (prev.upd || prev.at || 0);
+      byId.set(x.id, xNew ? Object.assign({}, prev, x) : Object.assign({}, x, prev));
+    });
+    return { someday: Array.from(byId.values()).filter(x => !(x.id in gone)), somedayGone: gone };
+  }
+  function sdList() { return Array.isArray(state.someday) ? state.someday : []; }
+  function sdEnsure() { if (!Array.isArray(state.someday)) state.someday = []; if (!state.somedayGone) state.somedayGone = {}; }
+  function sdFind(id) { return sdList().find(x => x.id === id); }
+  function sdGone(id) { sdEnsure(); state.somedayGone[id] = Date.now(); }
+  function sdSorted() {
+    return sdList().slice().sort((a, b) =>
+      (!!b.star - !!a.star) || ((b.at || 0) - (a.at || 0)) || String(a.id).localeCompare(String(b.id)));
+  }
+  function sdAgeText(x, today) {
+    const c = isISO(x.created) ? x.created : today;
+    const n = Math.max(0, diffDays(c, today));
+    return n === 0 ? '오늘 추가' : '추가한 지 ' + n + '일';
+  }
+  function sdAgeDays(x, today) { return isISO(x.created) ? Math.max(0, diffDays(x.created, today)) : 0; }
+
+  function sdItemHtml(x, today) {
+    const pick = sdPick === x.id;
+    const editing = sdEdit === x.id;
+    const age = sdAgeDays(x, today);
+    let h = '<li class="sd-item' + (x.star ? ' star' : '') + (x.done ? ' done' : '') + (editing ? ' sd-editing' : '') + '" data-sd-id="' + escapeHtml(x.id) + '">' +
+      '<span class="sd-grip" aria-hidden="true" title="끌어서 요일에 놓기">⠿</span>' +
+      '<button type="button" class="sd-star' + (x.star ? ' on' : '') + '" data-sd-star="1" aria-pressed="' + !!x.star + '" aria-label="' + (x.star ? '중요 표시 해제' : '중요 표시') + '">' + (x.star ? '★' : '☆') + '</button>' +
+      '<button type="button" class="sd-check" data-sd-check="1" aria-label="' + (x.done ? '완료 취소' : '완료') + '">' + (x.done ? '✓' : '') + '</button>' +
+      '<span class="sd-body">' +
+        (editing ? '<input type="text" class="sd-edit-in" maxlength="200" value="' + escapeHtml(x.text) + '" aria-label="언젠가 할 일 수정">'
+                 : '<span class="sd-txt" title="두 번 눌러 수정">' + escapeHtml(x.text) + '</span>') +
+        '<span class="sd-age' + (age >= 14 && !x.done ? ' old' : '') + '">' + sdAgeText(x, today) + '</span>' +
+      '</span>';
+    if (!x.done) h += '<button type="button" class="sd-date-btn' + (pick ? ' on' : '') + '" data-sd-date="1" aria-expanded="' + pick + '">날짜 정하기</button>';
+    h += '<button type="button" class="sd-del" data-sd-del="1" aria-label="삭제">✕</button>';
+    if (pick) {
+      const t1 = addDays(today, 1);
+      const dow = parseISO(today).getDay();
+      const sat = addDays(today, dow === 6 ? 7 : (6 - dow));
+      const nextMon = addDays(today, dow === 0 ? 1 : 8 - dow);
+      h += '<div class="sd-pick" role="dialog" aria-label="날짜 정하기">' +
+        '<div class="ttl">언제 할까요?</div>' +
+        '<div class="quick">' +
+          '<button type="button" data-sd-to="' + today + '">오늘</button>' +
+          '<button type="button" data-sd-to="' + t1 + '">내일</button>' +
+          (sat !== t1 ? '<button type="button" data-sd-to="' + sat + '">토요일 ' + fmtSlash(sat) + '</button>' : '') +
+          '<button type="button" data-sd-to="' + nextMon + '">다음 주 월요일</button>' +
+        '</div>' +
+        '<div class="row2"><input type="date" class="sd-pick-date" value="' + t1 + '" aria-label="할 날짜">' +
+          '<button type="button" class="go" data-sd-pick-go="1">' + fmtMD(t1) + '로</button></div>' +
+      '</div>';
+    }
+    return h + '</li>';
+  }
+
+  function renderSomeday() {
+    const box = document.getElementById('somedayBox');
+    if (!box) return;
+    const today = todayISO();
+    const all = sdSorted();
+    const open = all.filter(x => !x.done);
+    const done = all.filter(x => x.done);
+    const stars = open.filter(x => x.star).length;
+    const active = document.activeElement;
+    const keepAdd = active && active.id === 'sdAddInput' ? { v: active.value, s: active.selectionStart } : null;
+    const keepEdit = active && active.classList && active.classList.contains('sd-edit-in') ? { v: active.value, s: active.selectionStart } : null;
+    let h = '<div class="sd' + (sdOpen ? '' : ' closed') + '">' +
+      '<button type="button" class="sd-head" data-sd-toggle="1" aria-expanded="' + sdOpen + '">' +
+        '<span class="sd-caret">▼</span><span class="sd-title">언젠가 할 일</span>' +
+        '<span class="sd-badge' + (open.length ? '' : ' zero') + '">' + open.length + '</span>' +
+        (stars ? '<span class="sd-stars">★ ' + stars + '</span>' : '') +
+        '<span class="sd-hint">날짜가 아직 정해지지 않은 할 일 · 끌어서 요일에 놓으면 그 날 할 일이 돼요</span>' +
+      '</button>';
+    if (sdOpen) {
+      h += '<div class="sd-add"><input type="text" id="sdAddInput" maxlength="200" placeholder="언젠가 할 일을 적고 Enter" autocomplete="off">' +
+        '<button type="button" data-sd-add="1">추가</button></div>';
+      if (!all.length) h += '<div class="sd-empty">아직 없어요. 날짜는 정하지 않았지만 꼭 해야 하는 일을 적어 두세요.</div>';
+      h += '<ul class="sd-list">' + open.map(x => sdItemHtml(x, today)).join('') +
+        (sdDoneOpen ? done.map(x => sdItemHtml(x, today)).join('') : '') + '</ul>';
+      if (done.length) h += '<div class="sd-foot"><button type="button" class="sd-date-btn" data-sd-done-toggle="1">' +
+        (sdDoneOpen ? '완료한 언젠가 할 일 숨기기' : '완료한 언젠가 할 일 ' + done.length + '개 보기') + '</button></div>';
+      if (open.length) h += '<div class="sd-foot sd-foot-m">날짜 정하기를 누르거나, 항목을 길게 눌러 요일로 끌어다 놓으세요.</div>';
+    }
+    h += '</div>';
+    box.innerHTML = h;
+    const foot = box.querySelector('.sd-foot-m');
+    if (foot && !(window.matchMedia && window.matchMedia('(hover: none), (pointer: coarse)').matches)) foot.hidden = true;
+    if (keepAdd) { const i = document.getElementById('sdAddInput'); if (i) { i.value = keepAdd.v; i.focus(); try { i.setSelectionRange(keepAdd.s, keepAdd.s); } catch (e) {} } }
+    placeSdPick();
+    if (sdEdit) {
+      const i = box.querySelector('.sd-edit-in');
+      if (i) { if (keepEdit) i.value = keepEdit.v; i.focus(); if (keepEdit) { try { i.setSelectionRange(keepEdit.s, keepEdit.s); } catch (e) {} } else i.select(); }
+    }
+  }
+
+  function placeSdPick() {
+    const m = document.querySelector('#somedayBox .sd-pick');
+    if (!m) return;
+    const btn = m.parentElement.querySelector('[data-sd-date]');
+    if (!btn) return;
+    const r = btn.getBoundingClientRect(), vw = document.documentElement.clientWidth, vh = window.innerHeight;
+    const w = m.offsetWidth, h = m.offsetHeight;
+    let left = r.right - w; if (left < 8) left = 8; if (left + w > vw - 8) left = vw - 8 - w;
+    let top = r.bottom + 6; if (top + h > vh - 8 && r.top - h - 6 > 8) top = r.top - h - 6;
+    m.style.left = left + 'px'; m.style.top = top + 'px';
+  }
+  window.addEventListener('resize', placeSdPick);
+  document.addEventListener('scroll', placeSdPick, true);
+
+  function sdAdd(text) {
+    const t = window.RecordsIme.nfc(text || '').replace(/\s+/g, ' ').trim();
+    if (!t) return false;
+    sdEnsure();
+    state.someday.push({ id: uid('sd'), text: t, star: false, done: false, created: todayISO(), at: Date.now() });
+    save(); render();
+    return true;
+  }
+  function sdSchedule(id, date) {
+    const x = sdFind(id);
+    if (!x || !isISO(date)) return false;
+    state.oneoffs.push({ id: uid('o'), text: x.text, date: date, done: !!x.done, order: nextOrder(date) });
+    state.someday = state.someday.filter(y => y.id !== id);
+    sdGone(id);
+    sdPick = null;
+    viewDate = date;
+    save(); render();
+    /* phone: slide the week so the chosen day is on screen */
+    const wrap = document.querySelector('#weekView .week-wrap');
+    const col = document.querySelector('#weekView .day[data-date="' + date + '"]');
+    if (wrap && col && wrap.scrollWidth > wrap.clientWidth + 2) {
+      const wr = wrap.getBoundingClientRect(), cr = col.getBoundingClientRect();
+      if (cr.left < wr.left || cr.right > wr.right) wrap.scrollLeft += cr.left - wr.left - 4;
+    }
+    showTodoToast(fmtMD(date) + ' 할 일로 옮겼어요.');
+    return true;
+  }
+  function sdStartEdit(id) { sdEdit = id; sdPick = null; renderSomeday(); }
+  function sdFinishEdit(ok) {
+    if (!sdEdit) return;
+    const id = sdEdit; sdEdit = null;
+    const inp = document.querySelector('#somedayBox .sd-edit-in');
+    const x = sdFind(id);
+    if (ok && inp && x) {
+      const t = window.RecordsIme.nfc(inp.value).replace(/\s+/g, ' ').trim();
+      if (t && t !== x.text) { x.text = t; x.upd = Date.now(); save(); }
+    }
+    renderSomeday();
+  }
+
+  (function sdBind() {
+    const box = document.getElementById('somedayBox');
+    if (!box) return;
+    box.addEventListener('click', e => {
+      if (e.target.closest('[data-sd-toggle]')) {
+        sdOpen = !sdOpen; sdPick = null;
+        try { localStorage.setItem(SD_OPEN, sdOpen ? '1' : '0'); } catch (err) {}
+        renderSomeday(); return;
+      }
+      if (e.target.closest('[data-sd-add]')) {
+        const i = document.getElementById('sdAddInput');
+        if (i && sdAdd(i.value)) { const j = document.getElementById('sdAddInput'); if (j) { j.value = ''; j.focus(); } }
+        return;
+      }
+      if (e.target.closest('[data-sd-done-toggle]')) { sdDoneOpen = !sdDoneOpen; renderSomeday(); return; }
+      const item = e.target.closest('[data-sd-id]');
+      if (!item) return;
+      const id = item.dataset.sdId;
+      const x = sdFind(id);
+      if (!x) return;
+      if (e.target.closest('[data-sd-star]')) { x.star = !x.star; x.upd = Date.now(); save(); renderSomeday(); return; }
+      if (e.target.closest('[data-sd-check]')) { x.done = !x.done; x.upd = Date.now(); save(); renderSomeday(); return; }
+      if (e.target.closest('[data-sd-del]')) {
+        state.someday = state.someday.filter(y => y.id !== id); sdGone(id);
+        if (sdPick === id) sdPick = null;
+        save(); renderSomeday(); return;
+      }
+      if (e.target.closest('[data-sd-date]')) { sdPick = sdPick === id ? null : id; renderSomeday(); return; }
+      const to = e.target.closest('[data-sd-to]');
+      if (to) { sdSchedule(id, to.dataset.sdTo); return; }
+      if (e.target.closest('[data-sd-pick-go]')) {
+        const inp = item.querySelector('.sd-pick-date');
+        if (inp && isISO(inp.value)) sdSchedule(id, inp.value);
+        return;
+      }
+    });
+    box.addEventListener('input', e => {
+      const inp = e.target.closest('.sd-pick-date');
+      if (!inp) return;
+      const go = inp.parentNode.querySelector('.go');
+      const ok = isISO(inp.value);
+      go.disabled = !ok;
+      go.textContent = ok ? fmtMD(inp.value) + '로' : '날짜 선택';
+    });
+    box.addEventListener('keydown', e => {
+      if (e.target.id === 'sdAddInput') {
+        if (e.key === 'Enter' && !window.RecordsIme.isEventComposing(e)) {
+          e.preventDefault();
+          if (sdAdd(e.target.value)) { const j = document.getElementById('sdAddInput'); if (j) j.focus(); }
+        }
+      } else if (e.target.classList.contains('sd-edit-in')) {
+        if (e.key === 'Enter' && !window.RecordsIme.isEventComposing(e)) { e.preventDefault(); sdFinishEdit(true); }
+        if (e.key === 'Escape' && !window.RecordsIme.isEventComposing(e)) { e.preventDefault(); sdFinishEdit(false); }
+      } else if (e.target.classList.contains('sd-pick-date') && e.key === 'Enter') {
+        const item = e.target.closest('[data-sd-id]');
+        if (item && isISO(e.target.value)) { e.preventDefault(); sdSchedule(item.dataset.sdId, e.target.value); }
+      }
+    });
+    box.addEventListener('focusout', e => {
+      if (e.target.classList && e.target.classList.contains('sd-edit-in')) setTimeout(() => sdFinishEdit(true), 0);
+    });
+    let lastSdTap = { t: 0, el: null };
+    box.addEventListener('click', e => {
+      const txt = e.target.closest('.sd-txt');
+      if (!txt || sdDidDrag) return;
+      const now = Date.now();
+      if (lastSdTap.el === txt && now - lastSdTap.t < 350) {
+        lastSdTap = { t: 0, el: null };
+        sdStartEdit(txt.closest('[data-sd-id]').dataset.sdId);
+      } else lastSdTap = { t: now, el: txt };
+    });
+    document.addEventListener('click', e => {
+      if (!sdPick) return;
+      if (e.target.closest && e.target.closest('.sd-pick, [data-sd-date]')) return;
+      sdPick = null; renderSomeday();
+    }, true);
+    document.addEventListener('keydown', e => { if (e.key === 'Escape' && sdPick) { sdPick = null; renderSomeday(); } });
+
+    /* drag a someday item onto a day column (mouse: drag right away; touch: hold ~0.35s, then drag) */
+    let sdPress = null, sdDrag = null, sdDidDrag = false;
+    const clearSdPress = () => { if (sdPress) { clearTimeout(sdPress.timer); sdPress = null; } };
+    box.addEventListener('pointerdown', e => {
+      if (e.button != null && e.button !== 0) return;
+      if (e.target.closest('button, input, .sd-pick, .sd-edit-in')) return;
+      const item = e.target.closest('[data-sd-id]');
+      if (!item) return;
+      const x = sdFind(item.dataset.sdId);
+      if (!x || x.done) return;
+      const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+      if (isTouch) {
+        sdPress = { x: e.clientX, y: e.clientY, id: e.pointerId, item, timer: setTimeout(() => {
+          if (sdPress) sdStart(sdPress.item, sdPress.x, sdPress.y, sdPress.id);
+          sdPress = null;
+        }, 350) };
+        return;
+      }
+      sdPress = { x: e.clientX, y: e.clientY, id: e.pointerId, item, mouse: true, timer: null };
+    });
+    function sdStart(item, cx, cy, pid) {
+      const x = sdFind(item.dataset.sdId);
+      if (!x) return;
+      const g = document.createElement('div');
+      g.className = 'sd-ghost';
+      g.textContent = (x.star ? '★ ' : '') + x.text;
+      document.body.appendChild(g);
+      item.classList.add('sd-dragging');
+      sdDrag = { id: x.id, item, ghost: g, pid, over: null };
+      sdDidDrag = true;
+      document.body.style.userSelect = 'none';
+      sdMove(cx, cy);
+      if (navigator.vibrate) { try { navigator.vibrate(15); } catch (e) {} }
+    }
+    function sdDayAt(cx, cy) {
+      const el = document.elementFromPoint(cx, cy);
+      return el && el.closest ? el.closest('#weekView .day[data-date]') : null;
+    }
+    function sdMove(cx, cy) {
+      if (!sdDrag) return;
+      sdDrag.ghost.style.left = (cx + 12) + 'px';
+      sdDrag.ghost.style.top = (cy + 12) + 'px';
+      const day = sdDayAt(cx, cy);
+      if (sdDrag.over && sdDrag.over !== day) sdDrag.over.classList.remove('sd-over');
+      if (day) day.classList.add('sd-over');
+      sdDrag.over = day;
+      /* phone: near the left/right edge, slide the week sideways */
+      const wrap = document.querySelector('#weekView .week-wrap');
+      if (wrap && wrap.scrollWidth > wrap.clientWidth + 2) {
+        const r = wrap.getBoundingClientRect();
+        if (cy >= r.top - 20 && cy <= r.bottom + 20) {
+          if (cx < r.left + 36) wrap.scrollLeft -= 14;
+          else if (cx > r.right - 36) wrap.scrollLeft += 14;
+        }
+      }
+    }
+    function sdEnd(cancel) {
+      if (!sdDrag) return;
+      const d = sdDrag; sdDrag = null;
+      document.body.style.userSelect = '';
+      d.ghost.remove();
+      d.item.classList.remove('sd-dragging');
+      const day = d.over;
+      if (day) day.classList.remove('sd-over');
+      if (!cancel && day) sdSchedule(d.id, day.dataset.date);
+      setTimeout(() => { sdDidDrag = false; }, 300);
+    }
+    document.addEventListener('pointermove', e => {
+      if (sdPress && e.pointerId === sdPress.id) {
+        const dist = Math.hypot(e.clientX - sdPress.x, e.clientY - sdPress.y);
+        if (sdPress.mouse) { if (dist > 5) { const p = sdPress; sdPress = null; e.preventDefault(); sdStart(p.item, e.clientX, e.clientY, p.id); } }
+        else if (dist > 10) clearSdPress();
+        return;
+      }
+      if (sdDrag && e.pointerId === sdDrag.pid) { e.preventDefault(); sdMove(e.clientX, e.clientY); }
+    }, { passive: false });
+    document.addEventListener('touchmove', e => { if (sdDrag) e.preventDefault(); }, { passive: false });
+    document.addEventListener('pointerup', e => {
+      if (sdPress && e.pointerId === sdPress.id) clearSdPress();
+      if (sdDrag && e.pointerId === sdDrag.pid) sdEnd(false);
+    });
+    document.addEventListener('pointercancel', e => {
+      if (sdPress && e.pointerId === sdPress.id) clearSdPress();
+      if (sdDrag && e.pointerId === sdDrag.pid) sdEnd(true);
+    });
+    document.addEventListener('contextmenu', e => { if (sdDrag && e.target.closest && e.target.closest('#somedayBox')) e.preventDefault(); });
+  })();
 
   load();
   render();
@@ -9797,9 +10289,35 @@ function noteToDoc(n) {
   return clean(doc);
 }
 
+/* 2026-12-15 someday list: merge helpers shared by sign-in merge.
+   Items are kept per id (newer "upd" wins for text/star/done); ids in somedayGone on either side stay removed. */
+function sdGoneOf(s) {
+  const o = {};
+  const g = s && s.somedayGone;
+  if (g && typeof g === "object" && !Array.isArray(g)) Object.keys(g).forEach(k => { if (Number.isFinite(g[k])) o[k] = Math.max(o[k] || 0, g[k]); });
+  return o;
+}
+function mergeSomeday(cloud, local) {
+  const c = cloud || {}, l = local || {};
+  const gone = sdGoneOf(c);
+  const lg = sdGoneOf(l);
+  Object.keys(lg).forEach(k => { gone[k] = Math.max(gone[k] || 0, lg[k]); });
+  const byId = new Map();
+  const put = (x, newer) => {
+    if (!x || typeof x.id !== "string") return;
+    const prev = byId.get(x.id);
+    if (!prev) { byId.set(x.id, Object.assign({}, x)); return; }
+    const xNew = (x.upd || x.at || 0) >= (prev.upd || prev.at || 0);
+    byId.set(x.id, xNew ? Object.assign({}, prev, x) : Object.assign({}, x, prev));
+  };
+  (Array.isArray(c.someday) ? c.someday : []).forEach(x => put(x));
+  (Array.isArray(l.someday) ? l.someday : []).forEach(x => put(x));
+  const someday = Array.from(byId.values()).filter(x => !(x.id in gone));
+  return { someday, somedayGone: gone };
+}
 function todosPayload(state) {
   const s = state || { v: 1, view: "today", oneoffs: [], routines: [], stickers: [] };
-  return clean({
+  const out = clean({
     v: s.v || 1,
     view: s.view === "week" ? "week" : "today",
     oneoffs: Array.isArray(s.oneoffs) ? s.oneoffs : [],
@@ -9809,6 +10327,12 @@ function todosPayload(state) {
     schTypes: Array.isArray(s.schTypes) ? s.schTypes : [],
     updatedAt: new Date().toISOString()
   });
+  // 2026-12-15: someday list. Only written once this browser knows it, so an older state never erases it.
+  if (Array.isArray(s.someday)) {
+    out.someday = s.someday;
+    out.somedayGone = (s.somedayGone && typeof s.somedayGone === "object") ? s.somedayGone : {};
+  }
+  return out;
 }
 
 function todosSignature(state) {
@@ -9982,6 +10506,16 @@ function mergeTodos(cloud, local) {
     schTypes: Array.from(tById.values())
   };
 }
+const mergeTodosBase = mergeTodos;
+mergeTodos = function (cloud, local) {
+  const out = mergeTodosBase(cloud, local);
+  if ((cloud && Array.isArray(cloud.someday)) || (local && Array.isArray(local.someday))) {
+    const m = mergeSomeday(cloud, local);
+    out.someday = m.someday;
+    out.somedayGone = m.somedayGone;
+  }
+  return out;
+};
 
 async function uploadNotes(uid, list) {
   const skipped = [];
