@@ -3048,6 +3048,7 @@ window.RecordsMemo = {
     try { document.dispatchEvent(new CustomEvent('records-schedule-change')); } catch (e) {}
   }
 
+  let sdPushTimer = null; /* REC-6 */
   function applyCloudState(data) {
     const next = defaultState();
     if (data && typeof data === 'object') {
@@ -3071,7 +3072,7 @@ window.RecordsMemo = {
     delete next._sdFromMirror; delete next._sdMergedLocal;
     state = next;
     save({ localOnly: true });
-    if (sdPushBack) setTimeout(() => { if (window.RecordsCloud) window.RecordsCloud.onTodosSave(state); }, 400);
+    if (sdPushBack) { clearTimeout(sdPushTimer); sdPushTimer = setTimeout(() => { sdPushTimer = null; if (window.RecordsCloud) (window.RecordsCloud.onTodosAutoSave || window.RecordsCloud.onTodosSave)(state); }, 400); }
     render();
     schRefreshOpen();
   }
@@ -6078,6 +6079,7 @@ window.RecordsMemo = {
   render();
 
   window.RecordsTodo = {
+    cancelAutoPush: () => { clearTimeout(sdPushTimer); sdPushTimer = null; }, /* REC-6 */
     getState: () => state,
     applyCloud: applyCloudState,
     schOnCalendar,
@@ -10165,6 +10167,7 @@ let lastLinksJson = "";
 let lastCardsJson = "";
 let lastPhotoJson = "";
 let toastTimer = null;
+let todosServerSeen = false;
 
 try {
   fbApp = initializeApp(FIREBASE_CONFIG);
@@ -10668,6 +10671,7 @@ async function uploadStudy(uid, state) {
 }
 async function pushStudyNow(state) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("study")) { holdSave("study", { base: signInBase.study, state: state }); return; }
   const sig = studySignature(state);
   if (sig === lastStudyJson) return;
   try {
@@ -10738,6 +10742,7 @@ async function uploadCards(uid, state) {
 }
 async function pushCardsNow(state) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("cards")) { holdSave("cards", { base: signInBase.cards, state: state }); return; }
   const sig = cardsSignature(state);
   if (sig === lastCardsJson) return;
   try {
@@ -11094,6 +11099,7 @@ async function uploadDailyPhotos(uid, state, existingIds) {
 
 async function pushMoneyNow(state) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("money")) { holdSave("money", { base: signInBase.money, state: state }); return; }
   const sig = moneySignature(state);
   if (sig === lastMoneyJson) return;
   try {
@@ -11103,6 +11109,7 @@ async function pushMoneyNow(state) {
 }
 async function pushDailyNow(state) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("daily")) { holdSave("daily", { base: signInBase.daily, state: state }); return; }
   const sig = dailySignature(state);
   if (sig === lastDailyJson) return;
   try {
@@ -11112,6 +11119,7 @@ async function pushDailyNow(state) {
 }
 async function pushDdayNow(state) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("dday")) { holdSave("dday", { base: signInBase.dday, state: state }); return; }
   const sig = ddaySignature(state);
   if (sig === lastDdayJson) return;
   try {
@@ -11121,6 +11129,7 @@ async function pushDdayNow(state) {
 }
 async function pushLinksNow(state) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("links")) { holdSave("links", { base: signInBase.links, state: state }); return; }
   const sig = linksSignature(state);
   if (sig === lastLinksJson) return;
   try {
@@ -11130,6 +11139,7 @@ async function pushLinksNow(state) {
 }
 async function pushPhotoNow(date, photo) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("photos")) { if (!held.photos) held.photos = []; held.photos.push([date, photo]); holdSave("photos", held.photos); return; }
   try { await uploadPhoto(currentUser.uid, date, photo); }
   catch (err) { toast(friendlyError(err)); }
 }
@@ -11594,8 +11604,205 @@ async function maybeMigrate(uid, bag) {
   return false;
 }
 
+
+/* REC-6 (2026-12-22): stop a tab from overwriting account data with an empty or stale copy.
+   - While signed in, nothing is saved to users/{uid}/data/* until this sign-in has finished
+     reading the account copy. Changes made before that are held and then put on top of the
+     account copy (never replacing it with the older copy this browser showed while loading).
+   - Automatic pushes (the someday mirror push-back) never empty lists the account still has. */
+let cloudLoaded = false;
+let cloudLoadedUid = null;
+let signInSeq = 0;
+let holdNoticeAt = 0;
+const held = {};
+let signInBase = {};
+function captureSignInBase() {
+  const cp = v => { try { return JSON.parse(JSON.stringify(v)); } catch (e) { return v; } };
+  signInBase = { notes: cp(localNotes()), todos: cp(localTodos()), money: cp(localMoney()), daily: cp(localDaily()),
+    dday: cp(localDday()), links: cp(localLinks()), study: cp(localStudy()) };
+}
+function cloudWritable(section) {
+  if (!currentUser) return true;          // signed out: saves stay in this browser
+  return cloudLoaded && cloudLoadedUid === currentUser.uid;
+}
+function holdSave(section, value) {
+  if (!(section in held)) held[section] = value;
+  const now = Date.now();
+  if (now - holdNoticeAt > 2500) { holdNoticeAt = now; toast("계정 기록을 불러오는 중이에요. 방금 바꾼 내용은 불러온 뒤에 저장돼요.", 3000); }
+}
+function clearHeld() { Object.keys(held).forEach(k => { delete held[k]; }); }
+function cancelAutoPushes() {
+  try { if (window.RecordsTodo && window.RecordsTodo.cancelAutoPush) window.RecordsTodo.cancelAutoPush(); } catch (e) {}
+}
+function setLoadingLock(on) {
+  try {
+    const root = document.documentElement;
+    if (on) root.setAttribute("data-records-loading", "1"); else root.removeAttribute("data-records-loading");
+    if ("inert" in HTMLElement.prototype) {
+      Array.from(document.body.children).forEach(el => {
+        if (el.id === "toast" || el.tagName === "SCRIPT") return;
+        el.inert = !!on;
+      });
+    }
+  } catch (e) {}
+}
+["pointerdown", "mousedown", "click", "keydown", "touchstart", "wheel"].forEach(type => {
+  document.addEventListener(type, e => {
+    if (!document.documentElement.hasAttribute("data-records-loading")) return;
+    if (e.target && e.target.closest && e.target.closest("#toast")) return;
+    e.stopPropagation(); e.preventDefault();
+    const now = Date.now();
+    if (type !== "wheel" && now - holdNoticeAt > 2500) { holdNoticeAt = now; toast("계정 기록을 불러오는 중이에요. 잠시만 기다려 주세요.", 2500); }
+  }, true);
+});
+const HELD_LISTS = {
+  notes: [null],
+  todos: ["oneoffs", "routines", "schedules", "schTypes", "stickers", "someday"],
+  money: ["entries", "fixed", "fixedSkips", "cats", "inCats"],
+  daily: ["habits"],
+  dday: ["items"],
+  links: ["items"],
+  study: ["subjects"]
+};
+function sameJson(a, b) { try { return JSON.stringify(a === undefined ? null : a) === JSON.stringify(b === undefined ? null : b); } catch (e) { return false; } }
+/* Put the changes made on `heldState` (compared with `baseState`, what the screen showed before)
+   on top of `cloudState`. */
+function overlayHeld(section, baseState, heldState, cloudState) {
+  if (section === "notes") {
+    const base = new Map((baseState || []).map(n => [String(n.id), n]));
+    const h = new Map((heldState || []).map(n => [String(n.id), n]));
+    const out = [];
+    (cloudState || []).forEach(n => {
+      const id = String(n.id);
+      if (base.has(id) && !h.has(id)) return;            // deleted while loading
+      if (h.has(id) && !sameJson(h.get(id), base.get(id))) out.push(h.get(id)); else out.push(n);
+    });
+    const seen = new Set(out.map(n => String(n.id)));
+    (heldState || []).forEach(n => { const id = String(n.id); if (!base.has(id) && !seen.has(id)) { out.push(n); seen.add(id); } });
+    return out.sort((a, b) => (b.time || 0) - (a.time || 0));
+  }
+  const base = baseState || {}, hs = heldState || {};
+  const out = JSON.parse(JSON.stringify(cloudState || {}));
+  const lists = HELD_LISTS[section] || [];
+  lists.forEach(k => {
+    if (section === "todos" && k === "someday") {
+      const bm = new Map((base.someday || []).map(x => [String(x.id), x]));
+      const gone = Object.assign({}, out.somedayGone || {});
+      (hs.someday || []).forEach(x => {
+        const id = String(x.id);
+        if (!bm.has(id) || !sameJson(bm.get(id), x)) delete gone[id];   // added/edited again while loading
+      });
+      out.somedayGone = gone;
+    }
+    const b = Array.isArray(base[k]) ? base[k] : [];
+    const h = Array.isArray(hs[k]) ? hs[k] : [];
+    if (sameJson(b, h)) return;
+    const keyed = k !== "stickers" && b.concat(h).every(x => x && typeof x === "object" && x.id != null);
+    const cur = Array.isArray(out[k]) ? out[k] : [];
+    if (!keyed) {
+      const bs = new Set(b.map(x => JSON.stringify(x)));
+      const hh = new Set(h.map(x => JSON.stringify(x)));
+      let next = cur.filter(x => !(bs.has(JSON.stringify(x)) && !hh.has(JSON.stringify(x))));
+      const have = new Set(next.map(x => JSON.stringify(x)));
+      h.forEach(x => { const j = JSON.stringify(x); if (!bs.has(j) && !have.has(j)) { next.push(x); have.add(j); } });
+      out[k] = next;
+      return;
+    }
+    const bm = new Map(b.map(x => [String(x.id), x]));
+    const hm = new Map(h.map(x => [String(x.id), x]));
+    let next = cur.filter(x => !(x && bm.has(String(x.id)) && !hm.has(String(x.id))));
+    const idx = new Map(next.map((x, i) => [String(x && x.id), i]));
+    h.forEach(x => {
+      const id = String(x.id);
+      const changed = !bm.has(id) || !sameJson(bm.get(id), x);
+      if (!changed) return;
+      if (idx.has(id)) next[idx.get(id)] = x; else { idx.set(id, next.length); next.push(x); }
+    });
+    out[k] = next;
+  });
+  if (section === "todos") {
+    const g = Object.assign({}, out.somedayGone || {});
+    const bg = base.somedayGone || {}, hg = hs.somedayGone || {};
+    Object.keys(hg).forEach(k => { if (hg[k] !== bg[k]) g[k] = Math.max(g[k] || 0, hg[k]); });
+    if (Array.isArray(hs.someday) || Object.keys(g).length) out.somedayGone = g;
+    if (Array.isArray(out.someday)) out.someday = out.someday.filter(x => !(x && x.id in g));
+  }
+  if (section === "daily") {
+    const bd = base.days || {}, hd = hs.days || {};
+    const days = Object.assign({}, out.days || {});
+    new Set([].concat(Object.keys(bd), Object.keys(hd))).forEach(iso => {
+      if (sameJson(bd[iso], hd[iso])) return;
+      if (hd[iso] === undefined) delete days[iso];
+      else days[iso] = Object.assign({}, days[iso] || {}, hd[iso]);
+    });
+    out.days = days;
+  }
+  if (section === "study") {
+    const bd = base.days || {}, hd = hs.days || {};
+    const days = Object.assign({}, out.days || {});
+    new Set([].concat(Object.keys(bd), Object.keys(hd))).forEach(iso => {
+      if (sameJson(bd[iso], hd[iso])) return;
+      if (hd[iso] === undefined) delete days[iso]; else days[iso] = hd[iso];
+    });
+    out.days = days;
+    ["selSid", "timer"].forEach(k => { if (!sameJson(base[k], hs[k])) out[k] = hs[k]; });
+  }
+  if (section === "money") {
+    ["openingBalance", "openingMonth", "budget"].forEach(k => { if (!sameJson(base[k], hs[k])) out[k] = hs[k]; });
+  }
+  return out;
+}
+const SECTION_SIG = {
+  notes: s => notesSignature(s || []),
+  todos: s => todosSignature(s),
+  money: s => moneySignature(s),
+  daily: s => dailySignature(s),
+  dday: s => ddaySignature(s),
+  links: s => linksSignature(s),
+  study: s => studySignature(s)
+};
+(function () {
+  const st = document.createElement("style");
+  st.textContent = '#records-load-banner{position:fixed;left:50%;bottom:max(24px, env(safe-area-inset-bottom));transform:translateX(-50%);z-index:200;background:#1f2a44;color:#fff;font-size:14px;line-height:1.4;padding:8px 14px;border-radius:10px;box-shadow:0 2px 8px rgba(0,0,0,.18);max-width:92vw;text-align:center}';
+  document.head.appendChild(st);
+  const bn = document.createElement("div");
+  bn.id = "records-load-banner";
+  bn.setAttribute("role", "status");
+  bn.textContent = "계정 기록을 불러오는 중이에요. 잠시만 기다려 주세요.";
+  bn.hidden = true;
+  document.body.appendChild(bn);
+  new MutationObserver(() => { bn.hidden = !document.documentElement.hasAttribute("data-records-loading"); })
+    .observe(document.documentElement, { attributes: true, attributeFilter: ["data-records-loading"] });
+})();
+async function flushHeld() {
+  const keys = Object.keys(held);
+  if (!keys.length || !currentUser) return;
+  const photos = held.photos || [];
+  for (const section of keys) {
+    if (section === "photos") continue;
+    const h = held[section];
+    delete held[section];
+    try {
+      const cur = { notes: localNotes, todos: localTodos, money: localMoney, daily: localDaily, dday: localDday, links: localLinks, study: localStudy }[section]();
+      const merged = overlayHeld(section, h.base, h.state, JSON.parse(JSON.stringify(cur)));
+      if (section === "notes") { applyNotes(merged); await pushNotesNow(merged); }
+      else if (section === "todos") { applyTodos(merged); await pushTodosNow(localTodos()); }
+      else if (section === "money") { applyMoney(merged); await pushMoneyNow(localMoney()); }
+      else if (section === "daily") { applyDaily(merged, {}); await pushDailyNow(localDaily()); }
+      else if (section === "dday") { applyDday(merged); await pushDdayNow(localDday()); }
+      else if (section === "links") { applyLinks(merged); await pushLinksNow(localLinks()); }
+      else if (section === "study") { applyStudy(merged); await pushStudyNow(localStudy()); }
+    } catch (e) { console.warn(e); }
+  }
+  delete held.photos;
+  for (const [date, photo] of photos) { try { await pushPhotoNow(date, photo); } catch (e) {} }
+}
+function rememberHeldCloud(section, cloudState) {
+  if (held[section] && section !== "photos") held[section].cloud = cloudState;
+}
 async function pushNotesNow(list) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("notes")) { holdSave("notes", { base: signInBase.notes, state: list }); return; }
   const sig = notesSignature(list || []);
   if (sig === lastNotesJson) return;
   try {
@@ -11609,8 +11816,35 @@ async function pushNotesNow(list) {
   }
 }
 
+async function pushTodosAutoNow(state) {
+  if (!currentUser || !fbDb || applyingCloud) return;
+  const uid = currentUser.uid;
+  if (!cloudWritable("todos")) return;   // the load itself re-applies the account copy and pushes back again if needed
+  try {
+    const snap = await getDoc(todosRef(uid));
+    if (!currentUser || currentUser.uid !== uid) return;
+    if (snap.exists()) {
+      const cloud = snap.data() || {};
+      const cur = localTodos() || state;
+      let keep = false;
+      ["oneoffs", "routines", "schedules", "schTypes", "stickers"].forEach(k => {
+        if (Array.isArray(cloud[k]) && cloud[k].length && !(Array.isArray(cur[k]) && cur[k].length)) keep = true;
+      });
+      if (keep) {
+        // this browser's copy lost lists the account still has: show the account copy again, then add someday
+        const sd = cur.someday, gone = cur.somedayGone;
+        applyTodos(cloud);
+        state = localTodos();
+        if (Array.isArray(sd) && !Array.isArray(cloud.someday)) state = Object.assign({}, state, { someday: sd, somedayGone: gone || {} });
+      }
+    }
+    await pushTodosNow(state);
+  } catch (err) { toast(friendlyError(err)); }
+}
+
 async function pushTodosNow(state) {
   if (!currentUser || !fbDb || applyingCloud) return;
+  if (!cloudWritable("todos")) { holdSave("todos", { base: signInBase.todos, state: state }); return; }
   const sig = todosSignature(state);
   if (sig === lastTodosJson) return;
   try {
@@ -11653,7 +11887,10 @@ function startCloudSync(uid) {
 
   todosUnsub = onSnapshot(todosRef(uid), snap => {
     if (applyingCloud) return;
-    const data = snap.exists() ? snap.data() : emptyTodos();
+    if (!snap.exists()) return;   // REC-6: a missing doc is never a reason to empty the screen
+    if (snap.metadata && snap.metadata.fromCache && !todosServerSeen) return;
+    todosServerSeen = true;
+    const data = snap.data();
     rememberSynced(uid, todoKeys(data));
     const sig = todosSignature(data);
     if (sig === lastTodosJson) return;
@@ -11662,7 +11899,8 @@ function startCloudSync(uid) {
 
   moneyUnsub = onSnapshot(moneyRef(uid), snap => {
     if (applyingCloud) return;
-    const data = snap.exists() ? snap.data() : emptyMoney();
+    if (!snap.exists()) return;   // REC-6
+    const data = snap.data();
     rememberSynced(uid, moneyKeys(data));
     const sig = moneySignature(data);
     if (sig === lastMoneyJson) return;
@@ -11671,7 +11909,8 @@ function startCloudSync(uid) {
 
   dailyUnsub = onSnapshot(dailyRef(uid), snap => {
     if (applyingCloud) return;
-    const data = snap.exists() ? snap.data() : emptyDaily();
+    if (!snap.exists()) return;   // REC-6
+    const data = snap.data();
     rememberSynced(uid, dailyKeys(data));
     const sig = dailySignature(data);
     if (sig === lastDailyJson) return;
@@ -11680,7 +11919,8 @@ function startCloudSync(uid) {
 
   ddayUnsub = onSnapshot(ddayRef(uid), snap => {
     if (applyingCloud) return;
-    const data = snap.exists() ? snap.data() : emptyDday();
+    if (!snap.exists()) return;   // REC-6
+    const data = snap.data();
     rememberSynced(uid, ddayKeys(data));
     const sig = ddaySignature(data);
     if (sig === lastDdayJson) return;
@@ -11689,7 +11929,8 @@ function startCloudSync(uid) {
 
   linksUnsub = onSnapshot(linksRef(uid), snap => {
     if (applyingCloud) return;
-    const data = snap.exists() ? snap.data() : emptyLinks();
+    if (!snap.exists()) return;   // REC-6
+    const data = snap.data();
     rememberSynced(uid, linksKeys(data));
     const sig = linksSignature(data);
     if (sig === lastLinksJson) return;
@@ -11698,7 +11939,8 @@ function startCloudSync(uid) {
 
   cardsUnsub = onSnapshot(cardsRef(uid), snap => {
     if (applyingCloud) return;
-    const data = snap.exists() ? snap.data() : emptyCards();
+    if (!snap.exists()) return;   // REC-6
+    const data = snap.data();
     const sig = cardsSignature(data);
     if (sig === lastCardsJson) return;
     applyCards(data);
@@ -11728,12 +11970,25 @@ function startCloudSync(uid) {
 }
 
 async function enterSignedIn(user) {
+  const sameUserLoaded = cloudLoaded && currentUser && currentUser.uid === user.uid;
   currentUser = user;
   updateAuthUi();
   if (!fbDb) {
     toast("저장소를 불러오지 못했어요. 이 브라우저에만 잠시 저장해요.");
     return;
   }
+  if (sameUserLoaded) return;   // REC-6: repeated auth event for the same account
+  const seq = ++signInSeq;
+  cloudLoaded = false;
+  cloudLoadedUid = null;
+  todosServerSeen = false;
+  cancelAutoPushes();
+  stopCloudSync();
+  // a retry after a failed read keeps changes that were held meanwhile
+  if (cloudFailedUid !== user.uid) clearHeld();
+  cloudFailedUid = null;
+  captureSignInBase();
+  setLoadingLock(true);
   try {
     const [nSnap, tSnap, mSnap, dSnap, ddSnap, pSnap, sSnap, lSnap] = await Promise.all([
       getDocs(notesCol(user.uid)),
@@ -11758,25 +12013,67 @@ async function enterSignedIn(user) {
       cloudStudy: sSnap.exists() ? sSnap.data() : null
     };
     try { await syncCardsOnSignIn(user.uid); } catch (e) { console.warn(e); }
+    if (seq !== signInSeq || !currentUser || currentUser.uid !== user.uid) return;
     const wrote = await maybeMigrate(user.uid, bag);
+    if (seq !== signInSeq || !currentUser || currentUser.uid !== user.uid) return;
     if (!wrote) {
       applyNotes(cloudNotes);
-      applyTodos(cloudTodos);
-      applyMoney(cloudMoney);
-      applyDaily(cloudDaily, cloudPhotos);
-      applyDday(cloudDday);
-      applyLinks(cloudLinks);
-      applyStudy(bag.cloudStudy || emptyStudy());
+      // REC-6: if the account has no todos doc yet but this browser shows items, keep showing them
+      // (they reach the account through the local-data question or the next change), never blank them.
+      if (tSnap.exists() || !todosHasData(localTodos())) applyTodos(cloudTodos);
+      else rememberHeldCloud("todos", cloudTodos);
+      applyMoney(mSnap.exists() || !moneyKeys(localMoney()).length ? cloudMoney : localMoney());
+      applyDaily(dSnap.exists() || !dailyKeys(localDaily()).length ? cloudDaily : localDaily(), cloudPhotos);
+      applyDday(ddSnap.exists() || !ddayKeys(localDday()).length ? cloudDday : localDday());
+      applyLinks(lSnap.exists() || !linksKeys(localLinks()).length ? cloudLinks : localLinks());
+      applyStudy(bag.cloudStudy || (studyKeys(localStudy()).length ? localStudy() : emptyStudy()));
     }
     startCloudSync(user.uid);
+    todosServerSeen = !!tSnap.exists() || todosServerSeen;
+    cloudLoaded = true;
+    cloudLoadedUid = user.uid;
+    setLoadingLock(false);
+    await flushHeld();
   } catch (err) {
+    if (seq !== signInSeq) return;
     toast(friendlyError(err));
+    // REC-6: account copy could not be read: keep input blocked (banner stays) until a retry succeeds,
+    // so nothing typed meanwhile can be lost when the account copy is applied.
+    // REC-6: account copy could not be read. Keep account saves on hold (changes stay in this browser)
+    // and try reading again shortly.
     startCloudSync(user.uid);
+    cloudFailedUid = user.uid;
+    scheduleReloadRetry(user, seq);
   }
+}
+let cloudFailedUid = null;
+function heldBusy() {
+  const a = document.activeElement;
+  if (!a) return false;
+  if (a.isContentEditable) return !!String(a.textContent || "").trim();
+  if (a.matches("input, textarea")) return !!String(a.value || "").trim();
+  return false;
+}
+let reloadRetryTimer = null;
+function scheduleReloadRetry(user, seq) {
+  clearTimeout(reloadRetryTimer);
+  reloadRetryTimer = setTimeout(() => {
+    if (seq !== signInSeq || !currentUser || currentUser.uid !== user.uid || cloudLoaded) return;
+    if (Object.keys(held).length && heldBusy()) { scheduleReloadRetry(user, seq); return; }
+    enterSignedIn(user);
+  }, 15000);
 }
 
 function enterSignedOut() {
   stopCloudSync();
+  signInSeq++;
+  cloudLoaded = false;
+  cloudLoadedUid = null;
+  cloudFailedUid = null;
+  clearHeld();
+  cancelAutoPushes();
+  clearTimeout(reloadRetryTimer);
+  setLoadingLock(false);
   currentUser = null;
   lastNotesJson = "";
   lastTodosJson = "";
@@ -11975,6 +12272,10 @@ window.RecordsCloud = {
   onNotesSave(notes) {
     if (!currentUser || applyingCloud) return;
     pushNotesNow(notes);
+  },
+  onTodosAutoSave(state) {
+    if (!currentUser || applyingCloud) return;
+    pushTodosAutoNow(state);
   },
   onTodosSave(state) {
     if (!currentUser || applyingCloud) return;
